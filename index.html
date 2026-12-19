@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Миссия «Каникулы»: 8-битный Новый год</title>
+<style>
+:root {
+  --sky-top: #0B1633;
+  --sky-mid: #132654;
+  --sky-bot: #1B346E;
+  --panel-bg: rgba(13, 27, 62, 0.92);
+  --panel-border: #3B60A8;
+  --card-bg: #F8FAFC;
+  --card-text: #0F172A;
+  --card-muted: #334155;
+  --gold: #FBBF24;
+  --gold-dark: #B45309;
+  --gold-light: #FEF08A;
+  --pipe-green: #22C55E;
+  --pipe-dark: #15803D;
+  --brick: #C2592B;
+  --brick-dark: #7C2D12;
+  --snow: #F1F5F9;
+  --danger: #EF4444;
+  --danger-bg: #FEF2F2;
+  --warn: #F59E0B;
+  --warn-bg: #FFFBEB;
+  --ok: #10B981;
+  --ok-bg: #ECFDF5;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-pixel: 'Courier New', Consolas, 'Lucida Console', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-bot) 100%);
+  color: #F8FAFC;
+  font-family: var(--font-sans);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Northern lights aurora background */
+.aurora {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.aurora::before, .aurora::after {
+  content: "";
+  position: absolute;
+  width: 130%;
+  height: 55%;
+  left: -15%;
+  top: -12%;
+  filter: blur(48px);
+  opacity: 0.42;
+  animation: auroraWave 16s ease-in-out infinite alternate;
+}
+.aurora::before {
+  background: radial-gradient(ellipse at 25% 40%, rgba(45, 212, 191, 0.45), transparent 55%),
+              radial-gradient(ellipse at 72% 30%, rgba(52, 211, 153, 0.35), transparent 50%);
+}
+.aurora::after {
+  top: -5%;
+  background: radial-gradient(ellipse at 55% 35%, rgba(167, 139, 250, 0.35), transparent 52%),
+              radial-gradient(ellipse at 85% 45%, rgba(56, 189, 248, 0.3), transparent 50%);
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+@keyframes auroraWave {
+  0% { transform: translateX(-3%) translateY(0) scaleY(1); }
+  100% { transform: translateX(3%) translateY(14px) scaleY(1.08); }
+}
+
+#snowCanvas, #fireworksCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#snowCanvas { z-index: 1; }
+#fireworksCanvas { z-index: 90; }
+
+/* App shell */
+.app-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pixel typography utilities */
+.pixel-font {
+  font-family: var(--font-pixel);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.pixel-shadow {
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+}
+.pixel-box {
+  border: 3px solid var(--panel-border);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+}
+
+/* Top HUD Bar */
+.hud-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(8, 17, 42, 0.96);
+  border-bottom: 3px solid #2A4B8D;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.level-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  position: relative;
+  font-family: var(--font-pixel);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 7px 11px;
+  background: #172B5E;
+  color: #E2E8F0;
+  border: 2px solid #3B5FA6;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  box-shadow: 0 3px 0 #09122B;
+  white-space: nowrap;
+}
+.nav-btn:hover {
+  background: #234085;
+  transform: translateY(-1px);
+}
+.nav-btn.active {
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+  color: #0B1633;
+  border-color: #FEF08A;
+  box-shadow: 0 0 0 2px #FBBF24, 0 3px 0 #78350F;
+}
+.nav-btn .star-badge {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  font-size: 12px;
+  color: #FDE047;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+/* Global Timer Widget */
+.hud-timer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #0F1F47;
+  border: 2px solid #3B5FA6;
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+.timer-presets {
+  display: flex;
+  gap: 4px;
+}
+.t-mini-btn {
+  font-family: var(--font-pixel);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 7px;
+  background: #1E3A7A;
+  color: #E2E8F0;
+  border: 2px solid #4A73C4;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.t-mini-btn:hover { background: #2B50A3; }
+.t-mini-btn.primary { background: #16A34A; border-color: #4ADE80; color: #fff; }
+.t-mini-btn.warn { background: #D97706; border-color: #FDE047; color: #fff; }
+
+.timer-display-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+}
+.timer-readout {
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  font-weight: 900;
+  color: #FDE047;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #000;
+}
+.timer-readout.urgent {
+  color: #F87171;
+  animation: blinkFast 0.6s steps(2, start) infinite;
+}
+.timer-bar {
+  width: 68px;
+  height: 5px;
+  background: #1E293B;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.timer-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #22C55E, #FBBF24);
+  transition: width 0.25s linear;
+}
+
+/* Utility buttons */
+.hud-utils {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.util-btn {
+  font-family: var(--font-pixel);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 7px 10px;
+  background: #1B336B;
+  color: #F8FAFC;
+  border: 2px solid #4A73C4;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #09122B;
+  white-space: nowrap;
+}
+.util-btn:hover { background: #284996; }
+.util-btn.active { background: #0D9488; border-color: #5EEAD4; }
+.util-btn.muted { background: #475569; border-color: #94A3B8; color: #CBD5E1; }
+
+/* Team Score Bar */
+.team-bar {
+  background: rgba(11, 23, 54, 0.92);
+  border-bottom: 2px solid #2A4B8D;
+  padding: 7px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.team-bar.collapsed { display: none; }
+
+.team-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #15295B;
+  border: 2px solid #3B5FA6;
+  border-radius: 8px;
+  padding: 5px 10px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+.team-avatar {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.team-name-input {
+  background: transparent;
+  border: 1px dashed transparent;
+  color: #F8FAFC;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  width: 118px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.team-name-input:hover, .team-name-input:focus {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+.score-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(8, 17, 42, 0.75);
+  border: 1px solid #36579C;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.score-val {
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: 16px;
+  min-width: 22px;
+  text-align: center;
+  color: #FEF08A;
+}
+.score-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: none;
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.score-btn.plus { background: #16A34A; color: #fff; }
+.score-btn.plus:hover { background: #22C55E; }
+.score-btn.minus { background: #475569; color: #fff; }
+.score-btn.minus:hover { background: #64748B; }
+
+/* Host Hint Drawer */
+.host-drawer {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  z-index: 60;
+  background: #FFFDF5;
+  color: #0F172A;
+  border: 4px solid #D97706;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  padding: 18px 20px;
+  display: none;
+}
+.host-drawer.open { display: block; }
+.host-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid #FDE68A;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.host-drawer-title {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 900;
+  color: #92400E;
+}
+.host-drawer-body {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.host-drawer-body p { margin: 0 0 10px; }
+.host-drawer-body p:last-child { margin-bottom: 0; }
+
+/* Main Stage */
+.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1580px;
+  margin: 0 auto;
+  padding: 18px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Level Banner */
+.level-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--panel-bg);
+  border: 3px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 12px 18px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+}
+.level-badge {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: 14px;
+  background: var(--gold);
+  color: #0B1633;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-right: 10px;
+  box-shadow: 0 2px 0 var(--gold-dark);
+}
+.level-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 26px;
+  color: #FEF08A;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+}
+.level-meta {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: #93C5FD;
+  background: rgba(15, 23, 42, 0.65);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 2px solid #2A4B8D;
+}
+
+/* Readable Content Cards */
+.card-light {
+  background: var(--card-bg);
+  color: var(--card-text);
+  border: 3px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 18px 22px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  font-size: 19px;
+}
+.card-dark {
+  background: var(--panel-bg);
+  color: #F8FAFC;
+  border: 3px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4);
+  font-size: 18px;
+}
+.card-gold {
+  background: #FFFBEB;
+  color: #1E293B;
+  border: 4px solid #F59E0B;
+  border-radius: 10px;
+  padding: 18px 22px;
+  box-shadow: 0 6px 0 #92400E;
+  font-size: 19px;
+}
+.card-danger {
+  background: #FEF2F2;
+  color: #1E293B;
+  border: 4px solid #EF4444;
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: 0 6px 0 #991B1B;
+  font-size: 18px;
+}
+
+/* Retro Buttons */
+.btn-retro {
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: 16px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 3px solid #FEF08A;
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+  color: #0B1633;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #78350F;
+  transition: transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-retro:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.btn-retro:active { transform: translateY(2px); box-shadow: 0 2px 0 #78350F; }
+.btn-retro.green {
+  background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%);
+  border-color: #BBF7D0;
+  color: #fff;
+  box-shadow: 0 4px 0 #14532D;
+}
+.btn-retro.blue {
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  border-color: #BFDBFE;
+  color: #fff;
+  box-shadow: 0 4px 0 #1E3A8A;
+}
+.btn-retro.red {
+  background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
+  border-color: #FECACA;
+  color: #fff;
+  box-shadow: 0 4px 0 #7F1D1D;
+}
+.btn-retro.ghost {
+  background: #1E3A7A;
+  border-color: #60A5FA;
+  color: #F8FAFC;
+  box-shadow: 0 4px 0 #0B1633;
+}
+
+/* ==================== START SCREEN ==================== */
+.start-hero {
+  text-align: center;
+  background: rgba(11, 23, 54, 0.88);
+  border: 4px solid #FBBF24;
+  border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.5), 0 0 36px rgba(251, 191, 36, 0.16);
+}
+.start-title {
+  margin: 0 0 10px;
+  font-family: var(--font-pixel);
+  font-size: clamp(26px, 3.3vw, 44px);
+  color: #FDE047;
+  text-shadow: 4px 4px 0 #78350F, 0 0 24px rgba(251, 191, 36, 0.4);
+  letter-spacing: 0.04em;
+}
+.start-subtitle {
+  margin: 0 auto 18px;
+  max-width: 980px;
+  font-size: 20px;
+  color: #E0F2FE;
+  font-weight: 500;
+}
+.start-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.team-count-btns {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.team-setup-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.team-setup-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #15295B;
+  border: 2px solid #3B5FA6;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.team-setup-item input {
+  flex: 1;
+  min-width: 0;
+  background: #0B1633;
+  color: #F8FAFC;
+  border: 2px solid #4A73C4;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.btn-start-big {
+  width: 100%;
+  justify-content: center;
+  font-size: 22px;
+  padding: 16px 24px;
+  animation: pulseStart 1.5s ease-in-out infinite;
+}
+@keyframes pulseStart {
+  0%, 100% { filter: brightness(1); box-shadow: 0 6px 0 #14532D, 0 0 18px rgba(34, 197, 94, 0.35); }
+  50% { filter: brightness(1.12); box-shadow: 0 6px 0 #14532D, 0 0 32px rgba(74, 222, 128, 0.65); }
+}
+
+/* Author & Contact QR Footer */
+.author-footer {
+  background: rgba(9, 19, 46, 0.92);
+  border: 2px solid #3B5FA6;
+  border-radius: 10px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.author-name {
+  font-weight: 800;
+  font-size: 16px;
+  color: #FDE047;
+}
+.author-cta {
+  font-size: 15px;
+  color: #CBD5E1;
+}
+.author-contacts {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #142757;
+  border: 2px solid #36579C;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.contact-qr {
+  background: #fff;
+  padding: 3px;
+  border-radius: 5px;
+  line-height: 0;
+  flex-shrink: 0;
+}
+.contact-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  color: #fff;
+  white-space: nowrap;
+}
+.contact-btn.ig { background: linear-gradient(135deg, #E1306C, #C13584, #833AB4); }
+.contact-btn.wa { background: #16A34A; }
+.contact-btn:hover { filter: brightness(1.1); }
+
+/* ==================== LEVEL 1-1: GOLD ? BLOCKS ==================== */
+.qblocks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.qblock-btn {
+  position: relative;
+  background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+  border: 4px solid #FEF08A;
+  border-radius: 8px;
+  padding: 20px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 7px 0 #78350F, inset 0 0 0 3px #B45309;
+  transition: transform 0.15s;
+}
+.qblock-btn:hover { transform: translateY(-4px); }
+.qblock-btn.hit {
+  animation: blockJump 0.35s ease;
+}
+.qblock-btn.opened {
+  background: linear-gradient(180deg, #9A4A23 0%, #7C2D12 100%);
+  border-color: #D97706;
+  box-shadow: 0 5px 0 #451A03, inset 0 0 0 3px #5C210C;
+}
+.qblock-btn.selected {
+  outline: 4px solid #38BDF8;
+  outline-offset: 3px;
+}
+.qblock-symbol {
+  font-family: var(--font-pixel);
+  font-size: 54px;
+  font-weight: 900;
+  color: #FFFBEB;
+  text-shadow: 4px 4px 0 #78350F;
+  line-height: 1;
+}
+.qblock-btn.opened .qblock-symbol {
+  color: #FDE68A;
+  font-size: 38px;
+}
+.qblock-label {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  font-weight: 800;
+  color: #451A03;
+  background: rgba(255, 251, 235, 0.85);
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+@keyframes blockJump {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-18px); }
+  100% { transform: translateY(0); }
+}
+
+.question-spotlight {
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.question-spotlight-text {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 6px 0 0;
+}
+
+/* ==================== LEVEL 1-2: WALL / GAP / BRIDGE ==================== */
+.memo-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 17px;
+}
+.memo-table th, .memo-table td {
+  border: 2px solid #CBD5E1;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.memo-table th {
+  background: #1E3A7A;
+  color: #F8FAFC;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+}
+.memo-table tr:nth-child(even) td { background: #F1F5F9; }
+
+.card-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.step-dots {
+  display: flex;
+  gap: 8px;
+}
+.step-dot {
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: 15px;
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  border: 2px solid #4A73C4;
+  background: #172B5E;
+  color: #E2E8F0;
+  cursor: pointer;
+}
+.step-dot.active {
+  background: #FBBF24;
+  color: #0B1633;
+  border-color: #FEF08A;
+}
+.step-dot.answered {
+  background: #16A34A;
+  color: #fff;
+  border-color: #86EFAC;
+}
+
+.quote-box {
+  font-size: 25px;
+  font-weight: 700;
+  color: #0F172A;
+  padding: 16px 20px;
+  background: #EFF6FF;
+  border-left: 6px solid #2563EB;
+  border-radius: 6px;
+  margin: 12px 0 16px;
+}
+.choice-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.choice-btn {
+  padding: 14px 14px;
+  border-radius: 8px;
+  border: 3px solid #94A3B8;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 0 4px 0 #CBD5E1;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.choice-btn:hover { transform: translateY(-2px); border-color: #2563EB; }
+.choice-btn.correct { background: #DCFCE7; border-color: #16A34A; color: #14532D; box-shadow: 0 4px 0 #16A34A; }
+.choice-btn.wrong { background: #FEE2E2; border-color: #EF4444; color: #7F1D1D; box-shadow: 0 4px 0 #EF4444; }
+
+.feedback-box {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 19px;
+  border-left: 6px solid #16A34A;
+  background: #ECFDF5;
+  color: #064E3B;
+}
+.feedback-box.wrong-fb {
+  border-left-color: #F59E0B;
+  background: #FFFBEB;
+  color: #78350F;
+}
+
+/* ==================== LEVEL 2-1: 4 GREEN PIPES ==================== */
+.pipes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.pipe-card {
+  background: rgba(13, 27, 62, 0.9);
+  border: 3px solid #2A4B8D;
+  border-radius: 10px;
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+  text-align: center;
+}
+.pipe-card:hover { transform: translateY(-3px); border-color: #4ADE80; }
+.pipe-card.active { border-color: #FBBF24; box-shadow: 0 0 0 2px #FBBF24; background: #17306B; }
+.pipe-card.done { border-color: #22C55E; }
+.pipe-title {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: #FEF08A;
+}
+.pipe-sub {
+  font-size: 15px;
+  color: #E2E8F0;
+  font-weight: 600;
+}
+.pipe-done-badge {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  background: #16A34A;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.refusal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 17px;
+}
+.refusal-table th, .refusal-table td {
+  border: 2px solid #CBD5E1;
+  padding: 9px 12px;
+  text-align: left;
+}
+.refusal-table th {
+  background: #15803D;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+}
+.refusal-row { cursor: pointer; }
+.refusal-row:hover td { background: #F0FDF4; }
+.refusal-hidden {
+  display: inline-block;
+  background: #E2E8F0;
+  color: #475569;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ==================== LEVEL 2-2: MOOD RADAR ==================== */
+.radar-zones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.radar-zone {
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 0.15s;
+}
+.radar-zone.drag-over {
+  box-shadow: 0 0 0 4px #FBBF24;
+}
+.radar-zone.green { background: #ECFDF5; border: 3px solid #10B981; color: #064E3B; }
+.radar-zone.yellow { background: #FFFBEB; border: 3px solid #F59E0B; color: #78350F; }
+.radar-zone.red { background: #FEF2F2; border: 3px solid #EF4444; color: #7F1D1D; }
+.radar-zone-title {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  font-weight: 900;
+}
+.radar-zone-sub {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+.radar-pool {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.radar-card {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 2px solid #94A3B8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: grab;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+}
+.radar-card.placed-ok { border-color: #16A34A; background: #F0FDF4; }
+.radar-card.placed-bad { border-color: #EF4444; background: #FEF2F2; }
+.radar-card-btns {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.zone-mini-btn {
+  border: 2px solid #CBD5E1;
+  background: #F8FAFC;
+  border-radius: 5px;
+  padding: 3px 9px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+.zone-mini-btn:hover { transform: scale(1.08); }
+
+/* ==================== LEVEL 3-1: UPGRADE & ROLEPLAY ==================== */
+.tabs-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: 15px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 3px solid #4A73C4;
+  background: #15295B;
+  color: #E2E8F0;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: #FBBF24;
+  color: #0B1633;
+  border-color: #FEF08A;
+}
+
+.upgrade-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.upgrade-card {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 3px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s, border-color 0.15s;
+}
+.upgrade-card:hover { transform: translateY(-2px); border-color: #F59E0B; }
+.upgrade-card.upgraded { border-color: #16A34A; background: #F0FDF4; }
+.upgrade-bad {
+  font-size: 18px;
+  font-weight: 700;
+  color: #991B1B;
+  background: #FEF2F2;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 5px solid #EF4444;
+}
+.upgrade-good {
+  font-size: 18px;
+  font-weight: 700;
+  color: #065F46;
+  background: #DCFCE7;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 5px solid #16A34A;
+}
+.upgrade-locked {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: #B45309;
+  background: #FEF3C7;
+  padding: 8px 12px;
+  border-radius: 6px;
+  text-align: center;
+  border: 2px dashed #F59E0B;
+}
+
+/* Staged 2+2+1 Timer */
+.roleplay-timer-box {
+  background: #0F1F47;
+  border: 3px solid #FBBF24;
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.rp-phases {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rp-phase {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #1B336B;
+  color: #CBD5E1;
+  border: 2px solid #3B5FA6;
+}
+.rp-phase.active {
+  background: #22C55E;
+  color: #052E16;
+  border-color: #BBF7D0;
+}
+.rp-phase.done {
+  background: #334155;
+  color: #94A3B8;
+  text-decoration: line-through;
+}
+.rp-clock {
+  font-family: var(--font-pixel);
+  font-size: 32px;
+  font-weight: 900;
+  color: #FDE047;
+  min-width: 100px;
+  text-align: center;
+}
+.roleplay-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.roleplay-card {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 3px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 16px 18px;
+  font-size: 19px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.roleplay-card.highlighted {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  box-shadow: 0 0 0 3px #FBBF24;
+  transform: scale(1.01);
+}
+
+/* ==================== BOSS: WINTER CASTLE & 8 KEYS ==================== */
+.boss-layout {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.castle-box {
+  background: rgba(11, 23, 54, 0.92);
+  border: 3px solid #3B5FA6;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.keys-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.key-card {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 3px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.key-card.found {
+  border-color: #16A34A;
+  background: #F0FDF4;
+}
+.key-text {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.key-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.key-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 2px solid #94A3B8;
+  border-radius: 5px;
+  font-size: 15px;
+  font-family: var(--font-sans);
+}
+.key-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 800;
+  color: #15803D;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.key-check-label input { width: 18px; height: 18px; cursor: pointer; }
+
+/* ==================== BONUS: FOREST / SAMOVAR & PODIUM ==================== */
+.bonus-scene {
+  position: relative;
+  border-radius: 12px;
+  border: 3px solid #3B5FA6;
+  min-height: 290px;
+  padding: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0D1E4B 0%, #15316B 66%, #E2E8F0 66%, #F8FAFC 100%);
+}
+.bonus-scene.samovar-bg {
+  background: linear-gradient(180deg, #1E1B4B 0%, #312E81 62%, #78350F 62%, #92400E 100%);
+}
+.forest-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  min-height: 210px;
+  padding-top: 24px;
+}
+.forest-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 200px;
+  animation: popIn 0.3s ease;
+}
+.forest-caption {
+  background: rgba(15, 23, 42, 0.9);
+  color: #FEF08A;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+  border: 1px solid #FBBF24;
+}
+
+.samovar-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 250px;
+  gap: 10px;
+}
+.steam-clouds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  min-height: 90px;
+  align-items: flex-end;
+}
+.steam-cloud {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 3px solid #F59E0B;
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+  animation: floatUp 0.45s ease;
+  max-width: 310px;
+}
+@keyframes popIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { filter: brightness(1); opacity: 1; }
+}
+@keyframes floatUp {
+  0% { transform: translateY(22px) scale(0.85); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes blinkFast {
+  50% { opacity: 0.4; }
+}
+
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.podium-card {
+  background: #142757;
+  border: 3px solid #FBBF24;
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.podium-title {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: #FDE047;
+  margin-top: 4px;
+}
+
+.emergency-strip {
+  background: #991B1B;
+  color: #FFFFFF;
+  border: 3px solid #FECACA;
+  border-radius: 10px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+}
+.em-num {
+  font-family: var(--font-pixel);
+  background: #FEF08A;
+  color: #7F1D1D;
+  padding: 2px 9px;
+  border-radius: 5px;
+  margin-right: 4px;
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.quick-chip {
+  background: #E0F2FE;
+  color: #0C4A6E;
+  border: 2px solid #38BDF8;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quick-chip:hover { background: #BAE6FD; }
+
+/* Responsive tuning for 1280x800 and smaller laptops */
+@media (max-width: 1366px) {
+  .hud-top { padding: 6px 10px; gap: 6px; }
+  .nav-btn { font-size: 12px; padding: 5px 8px; }
+  .util-btn { font-size: 12px; padding: 5px 8px; }
+  .timer-readout { font-size: 17px; }
+  .team-bar { padding: 5px 10px; gap: 8px; }
+  .team-chip { padding: 4px 8px; gap: 6px; }
+  .team-name-input { width: 96px; font-size: 14px; }
+  .stage { padding: 12px 16px 20px; gap: 12px; }
+  .level-title { font-size: 21px; }
+  .card-light, .card-gold { padding: 14px 16px; font-size: 16px; }
+  .card-dark, .card-danger { padding: 12px 16px; font-size: 16px; }
+  .start-hero { padding: 16px 20px; }
+  .start-subtitle { font-size: 17px; margin-bottom: 12px; }
+  .question-spotlight-text { font-size: 21px; }
+  .quote-box { font-size: 20px; padding: 12px 16px; }
+  .choice-btn { font-size: 15px; padding: 11px 10px; }
+  .boss-layout { grid-template-columns: 240px 1fr; }
+  .key-text { font-size: 14px; }
+  .radar-card { font-size: 14px; padding: 8px 10px; }
+  .upgrade-bad, .upgrade-good { font-size: 16px; }
+  .roleplay-card { font-size: 16px; padding: 12px 14px; }
+  .emergency-strip { font-size: 16px; gap: 12px; padding: 10px 14px; }
+}
+
+@media (max-width: 960px) {
+  .start-grid, .qblocks-grid, .pipes-grid, .radar-zones, .radar-pool, .upgrade-list, .roleplay-cards-grid, .boss-layout, .keys-grid, .choice-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+<div class="app-shell">
+  <header class="hud-top">
+    <nav class="level-nav" id="levelNav" aria-label="Карта уровней"></nav>
+
+    <div class="hud-timer" aria-label="Встроенный таймер">
+      <div class="timer-presets">
+        <button class="t-mini-btn" onclick="setGlobalTimer(60, false)">1м</button>
+        <button class="t-mini-btn" onclick="setGlobalTimer(120, false)">2м</button>
+        <button class="t-mini-btn" onclick="setGlobalTimer(180, false)">3м</button>
+      </div>
+      <div class="timer-display-wrap">
+        <div class="timer-readout" id="timerReadout">02:00</div>
+        <div class="timer-bar"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+      </div>
+      <button class="t-mini-btn primary" id="timerToggleBtn" onclick="toggleGlobalTimer()" title="Старт / Пауза">▶</button>
+      <button class="t-mini-btn warn" onclick="setGlobalTimer(state.timerTotal, false)" title="Сброс">↺</button>
+    </div>
+
+    <div class="hud-utils">
+      <button class="util-btn" id="hintBtn" onclick="toggleHostDrawer()" title="Подсказка ведущего">📋 Подсказка</button>
+      <button class="util-btn" id="teamsToggleBtn" onclick="toggleTeamsBar()" title="Показать/скрыть панель команд">👥 Команды</button>
+      <button class="util-btn" id="soundBtn" onclick="toggleSound()" title="Звук ВКЛ/ВЫКЛ">🔊 Звук</button>
+      <button class="util-btn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
+    </div>
+  </header>
+
+  <section class="team-bar" id="teamBar" aria-label="Панель команд"></section>
+
+  <aside class="host-drawer" id="hostDrawer" aria-label="Подсказка ведущего">
+    <div class="host-drawer-header">
+      <div class="host-drawer-title" id="hostDrawerTitle">📋 Подсказка ведущего</div>
+      <button class="t-mini-btn" onclick="toggleHostDrawer()">✕</button>
+    </div>
+    <div class="host-drawer-body" id="hostDrawerBody"></div>
+  </aside>
+
+  <main class="stage" id="stage"></main>
+</div>
+
+<script>
+const QR_IG_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 33 33\" width=\"76\" height=\"76\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"QR\"><rect width=\"33\" height=\"33\" fill=\"#ffffff\"/><path d=\"M2,2h7v1h-7zM11,2h2v1h-2zM15,2h1v1h-1zM17,2h1v1h-1zM20,2h2v1h-2zM24,2h7v1h-7zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h3v1h-3zM15,3h1v1h-1zM17,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h3v1h-3zM8,4h1v1h-1zM12,4h2v1h-2zM19,4h1v1h-1zM21,4h2v1h-2zM24,4h1v1h-1zM26,4h3v1h-3zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h3v1h-3zM8,5h1v1h-1zM11,5h2v1h-2zM16,5h2v1h-2zM20,5h1v1h-1zM24,5h1v1h-1zM26,5h3v1h-3zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h3v1h-3zM8,6h1v1h-1zM11,6h2v1h-2zM14,6h1v1h-1zM16,6h5v1h-5zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h3v1h-3zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h2v1h-2zM13,7h5v1h-5zM19,7h3v1h-3zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h7v1h-7zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h7v1h-7zM11,9h4v1h-4zM17,9h1v1h-1zM19,9h2v1h-2zM22,9h1v1h-1zM2,10h1v1h-1zM5,10h1v1h-1zM7,10h2v1h-2zM10,10h3v1h-3zM15,10h2v1h-2zM18,10h1v1h-1zM21,10h1v1h-1zM23,10h1v1h-1zM25,10h1v1h-1zM3,11h3v1h-3zM7,11h1v1h-1zM9,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM15,11h1v1h-1zM18,11h1v1h-1zM22,11h3v1h-3zM27,11h1v1h-1zM30,11h1v1h-1zM3,12h1v1h-1zM5,12h2v1h-2zM8,12h1v1h-1zM11,12h1v1h-1zM15,12h1v1h-1zM18,12h1v1h-1zM21,12h1v1h-1zM24,12h1v1h-1zM27,12h3v1h-3zM5,13h1v1h-1zM11,13h1v1h-1zM13,13h5v1h-5zM20,13h3v1h-3zM25,13h2v1h-2zM28,13h2v1h-2zM6,14h1v1h-1zM8,14h5v1h-5zM15,14h1v1h-1zM18,14h3v1h-3zM22,14h3v1h-3zM27,14h1v1h-1zM29,14h2v1h-2zM2,15h3v1h-3zM6,15h1v1h-1zM11,15h1v1h-1zM13,15h1v1h-1zM21,15h3v1h-3zM25,15h1v1h-1zM2,16h3v1h-3zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h3v1h-3zM14,16h1v1h-1zM18,16h1v1h-1zM23,16h1v1h-1zM27,16h4v1h-4zM2,17h3v1h-3zM9,17h1v1h-1zM11,17h2v1h-2zM15,17h2v1h-2zM18,17h3v1h-3zM23,17h2v1h-2zM27,17h1v1h-1zM29,17h1v1h-1zM2,18h1v1h-1zM5,18h1v1h-1zM8,18h1v1h-1zM10,18h3v1h-3zM16,18h2v1h-2zM19,18h1v1h-1zM21,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM3,19h3v1h-3zM9,19h6v1h-6zM16,19h1v1h-1zM18,19h1v1h-1zM20,19h1v1h-1zM24,19h2v1h-2zM27,19h1v1h-1zM30,19h1v1h-1zM2,20h1v1h-1zM7,20h3v1h-3zM13,20h1v1h-1zM15,20h1v1h-1zM19,20h2v1h-2zM24,20h2v1h-2zM29,20h2v1h-2zM6,21h2v1h-2zM11,21h2v1h-2zM14,21h1v1h-1zM16,21h7v1h-7zM29,21h2v1h-2zM2,22h1v1h-1zM4,22h2v1h-2zM8,22h1v1h-1zM10,22h1v1h-1zM17,22h1v1h-1zM22,22h5v1h-5zM28,22h1v1h-1zM10,23h5v1h-5zM18,23h1v1h-1zM21,23h2v1h-2zM26,23h1v1h-1zM28,23h3v1h-3zM2,24h7v1h-7zM12,24h1v1h-1zM14,24h1v1h-1zM19,24h2v1h-2zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM29,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM13,25h1v1h-1zM16,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM26,25h3v1h-3zM2,26h1v1h-1zM4,26h3v1h-3zM8,26h1v1h-1zM11,26h1v1h-1zM14,26h1v1h-1zM18,26h2v1h-2zM22,26h5v1h-5zM2,27h1v1h-1zM4,27h3v1h-3zM8,27h1v1h-1zM10,27h6v1h-6zM19,27h1v1h-1zM21,27h1v1h-1zM24,27h1v1h-1zM26,27h4v1h-4zM2,28h1v1h-1zM4,28h3v1h-3zM8,28h1v1h-1zM12,28h1v1h-1zM15,28h2v1h-2zM19,28h2v1h-2zM23,28h1v1h-1zM26,28h3v1h-3zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM13,29h1v1h-1zM16,29h2v1h-2zM19,29h4v1h-4zM26,29h1v1h-1zM29,29h1v1h-1zM2,30h7v1h-7zM10,30h1v1h-1zM13,30h1v1h-1zM16,30h2v1h-2zM19,30h1v1h-1zM22,30h1v1h-1zM25,30h2v1h-2zM29,30h1v1h-1z\" fill=\"#0B1633\"/></svg>";
+const QR_WA_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 29 29\" width=\"76\" height=\"76\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"QR\"><rect width=\"29\" height=\"29\" fill=\"#ffffff\"/><path d=\"M2,2h7v1h-7zM11,2h2v1h-2zM14,2h1v1h-1zM16,2h1v1h-1zM20,2h7v1h-7zM2,3h1v1h-1zM8,3h1v1h-1zM12,3h2v1h-2zM15,3h4v1h-4zM20,3h1v1h-1zM26,3h1v1h-1zM2,4h1v1h-1zM4,4h3v1h-3zM8,4h1v1h-1zM10,4h1v1h-1zM13,4h1v1h-1zM18,4h1v1h-1zM20,4h1v1h-1zM22,4h3v1h-3zM26,4h1v1h-1zM2,5h1v1h-1zM4,5h3v1h-3zM8,5h1v1h-1zM10,5h4v1h-4zM15,5h1v1h-1zM17,5h2v1h-2zM20,5h1v1h-1zM22,5h3v1h-3zM26,5h1v1h-1zM2,6h1v1h-1zM4,6h3v1h-3zM8,6h1v1h-1zM10,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM20,6h1v1h-1zM22,6h3v1h-3zM26,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h2v1h-2zM14,7h1v1h-1zM17,7h2v1h-2zM20,7h1v1h-1zM26,7h1v1h-1zM2,8h7v1h-7zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h7v1h-7zM10,9h1v1h-1zM12,9h1v1h-1zM18,9h1v1h-1zM2,10h1v1h-1zM4,10h5v1h-5zM13,10h1v1h-1zM15,10h1v1h-1zM17,10h2v1h-2zM20,10h5v1h-5zM2,11h1v1h-1zM4,11h4v1h-4zM10,11h2v1h-2zM14,11h1v1h-1zM16,11h1v1h-1zM21,11h1v1h-1zM25,11h1v1h-1zM2,12h4v1h-4zM7,12h2v1h-2zM11,12h3v1h-3zM15,12h1v1h-1zM17,12h2v1h-2zM20,12h4v1h-4zM25,12h2v1h-2zM2,13h1v1h-1zM4,13h4v1h-4zM10,13h1v1h-1zM12,13h1v1h-1zM18,13h4v1h-4zM26,13h1v1h-1zM2,14h1v1h-1zM5,14h1v1h-1zM8,14h3v1h-3zM12,14h1v1h-1zM14,14h2v1h-2zM17,14h2v1h-2zM20,14h3v1h-3zM24,14h3v1h-3zM2,15h2v1h-2zM5,15h1v1h-1zM7,15h1v1h-1zM9,15h3v1h-3zM16,15h1v1h-1zM21,15h1v1h-1zM23,15h1v1h-1zM25,15h1v1h-1zM2,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM13,16h3v1h-3zM17,16h3v1h-3zM21,16h3v1h-3zM25,16h2v1h-2zM2,17h1v1h-1zM4,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM12,17h2v1h-2zM18,17h1v1h-1zM21,17h2v1h-2zM26,17h1v1h-1zM2,18h1v1h-1zM6,18h5v1h-5zM12,18h4v1h-4zM18,18h5v1h-5zM24,18h1v1h-1zM10,19h3v1h-3zM14,19h1v1h-1zM16,19h3v1h-3zM22,19h2v1h-2zM2,20h7v1h-7zM11,20h1v1h-1zM14,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM24,20h3v1h-3zM2,21h1v1h-1zM8,21h1v1h-1zM10,21h2v1h-2zM13,21h2v1h-2zM16,21h3v1h-3zM22,21h2v1h-2zM25,21h2v1h-2zM2,22h1v1h-1zM4,22h3v1h-3zM8,22h1v1h-1zM10,22h2v1h-2zM15,22h1v1h-1zM17,22h6v1h-6zM24,22h1v1h-1zM2,23h1v1h-1zM4,23h3v1h-3zM8,23h1v1h-1zM10,23h2v1h-2zM13,23h2v1h-2zM16,23h1v1h-1zM19,23h2v1h-2zM22,23h5v1h-5zM2,24h1v1h-1zM4,24h3v1h-3zM8,24h1v1h-1zM10,24h1v1h-1zM15,24h1v1h-1zM23,24h2v1h-2zM26,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM11,25h2v1h-2zM14,25h1v1h-1zM17,25h3v1h-3zM21,25h3v1h-3zM26,25h1v1h-1zM2,26h7v1h-7zM10,26h1v1h-1zM13,26h1v1h-1zM15,26h1v1h-1zM19,26h8v1h-8z\" fill=\"#0B1633\"/></svg>";
+// ==================== PIXEL ART SVG HELPERS ====================
+function hatSVG(colorMain, colorDark, size = 30) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="6" y="1" width="4" height="3" fill="#F8FAFC"/>
+    <rect x="5" y="4" width="6" height="2" fill="${colorMain}"/>
+    <rect x="3" y="6" width="10" height="4" fill="${colorMain}"/>
+    <rect x="11" y="6" width="2" height="4" fill="${colorDark}"/>
+    <rect x="2" y="10" width="12" height="3" fill="#F8FAFC"/>
+    <rect x="2" y="12" width="12" height="1" fill="#CBD5E1"/>
+    <rect x="4" y="7" width="2" height="2" fill="#FEF08A"/>
+  </svg>`;
+}
+
+function pipeSVG(num, done) {
+  const cap = done ? '#16A34A' : '#22C55E';
+  const body = done ? '#15803D' : '#16A34A';
+  const hi = done ? '#4ADE80' : '#86EFAC';
+  const sh = '#14532D';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22" width="86" height="78" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="2" y="2" width="20" height="6" fill="${cap}"/>
+    <rect x="4" y="2" width="3" height="6" fill="${hi}"/>
+    <rect x="18" y="2" width="4" height="6" fill="${sh}"/>
+    <rect x="2" y="1" width="20" height="1" fill="#052E16"/>
+    <rect x="2" y="8" width="20" height="1" fill="#052E16"/>
+    <rect x="4" y="9" width="16" height="12" fill="${body}"/>
+    <rect x="6" y="9" width="3" height="12" fill="${hi}"/>
+    <rect x="16" y="9" width="4" height="12" fill="${sh}"/>
+    <rect x="3" y="9" width="1" height="12" fill="#052E16"/>
+    <rect x="20" y="9" width="1" height="12" fill="#052E16"/>
+    <rect x="3" y="1" width="4" height="2" fill="#F8FAFC"/>
+    <rect x="16" y="1" width="5" height="2" fill="#F8FAFC"/>
+    <text x="12" y="18" text-anchor="middle" fill="#FEF08A" font-family="Courier New, monospace" font-weight="900" font-size="8">${num}</text>
+  </svg>`;
+}
+
+function castleSVG(foundCount) {
+  const ratio = Math.min(1, Math.max(0, foundCount / 8));
+  const flagY = Math.round(40 - ratio * 32); // 40 (bottom) -> 8 (top)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="220" height="220" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Sky snow ground -->
+    <rect x="0" y="56" width="64" height="8" fill="#E2E8F0"/>
+    <rect x="0" y="56" width="64" height="2" fill="#FFFFFF"/>
+    <!-- Flagpole -->
+    <rect x="52" y="6" width="2" height="50" fill="#CBD5E1"/>
+    <rect x="51" y="4" width="4" height="3" fill="#FBBF24"/>
+    <!-- Rising Flag -->
+    <g>
+      <rect x="38" y="${flagY}" width="14" height="9" fill="${foundCount === 8 ? '#22C55E' : '#F59E0B'}"/>
+      <rect x="40" y="${flagY + 2}" width="10" height="5" fill="#FEF08A"/>
+      <rect x="43" y="${flagY + 3}" width="4" height="3" fill="${foundCount === 8 ? '#15803D' : '#B45309'}"/>
+    </g>
+    <!-- Castle Towers -->
+    <rect x="6" y="28" width="38" height="28" fill="#94A3B8"/>
+    <rect x="6" y="28" width="4" height="28" fill="#CBD5E1"/>
+    <rect x="40" y="28" width="4" height="28" fill="#64748B"/>
+    <!-- Battlements -->
+    <rect x="6" y="23" width="6" height="5" fill="#94A3B8"/>
+    <rect x="16" y="23" width="6" height="5" fill="#94A3B8"/>
+    <rect x="26" y="23" width="6" height="5" fill="#94A3B8"/>
+    <rect x="38" y="23" width="6" height="5" fill="#94A3B8"/>
+    <!-- Snow caps -->
+    <rect x="6" y="22" width="6" height="2" fill="#FFFFFF"/>
+    <rect x="16" y="22" width="6" height="2" fill="#FFFFFF"/>
+    <rect x="26" y="22" width="6" height="2" fill="#FFFFFF"/>
+    <rect x="38" y="22" width="6" height="2" fill="#FFFFFF"/>
+    <!-- Center Spire -->
+    <rect x="17" y="14" width="16" height="14" fill="#94A3B8"/>
+    <rect x="17" y="10" width="4" height="4" fill="#CBD5E1"/>
+    <rect x="23" y="10" width="4" height="4" fill="#CBD5E1"/>
+    <rect x="29" y="10" width="4" height="4" fill="#CBD5E1"/>
+    <rect x="17" y="9" width="4" height="2" fill="#FFFFFF"/>
+    <rect x="23" y="9" width="4" height="2" fill="#FFFFFF"/>
+    <rect x="29" y="9" width="4" height="2" fill="#FFFFFF"/>
+    <!-- Warm Glowing Windows -->
+    <rect x="12" y="34" width="5" height="6" fill="#FDE047"/>
+    <rect x="33" y="34" width="5" height="6" fill="#FDE047"/>
+    <rect x="23" y="18" width="4" height="5" fill="#FDE047"/>
+    <!-- Arched Gate -->
+    <rect x="19" y="42" width="12" height="14" fill="#1E293B"/>
+    <rect x="21" y="40" width="8" height="2" fill="#1E293B"/>
+    <rect x="24" y="42" width="2" height="14" fill="#78350F"/>
+    <!-- Brick details -->
+    <rect x="10" y="46" width="5" height="2" fill="#64748B"/>
+    <rect x="34" y="48" width="5" height="2" fill="#64748B"/>
+  </svg>`;
+}
+
+function treeBigSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 28" width="76" height="88" shape-rendering="crispEdges">
+    <rect x="11" y="1" width="2" height="3" fill="#FDE047"/>
+    <rect x="10" y="2" width="4" height="1" fill="#FDE047"/>
+    <rect x="9" y="4" width="6" height="4" fill="#16A34A"/>
+    <rect x="7" y="8" width="10" height="5" fill="#15803D"/>
+    <rect x="5" y="13" width="14" height="5" fill="#16A34A"/>
+    <rect x="3" y="18" width="18" height="5" fill="#15803D"/>
+    <rect x="10" y="23" width="4" height="5" fill="#78350F"/>
+    <!-- Ornaments -->
+    <rect x="10" y="6" width="2" height="2" fill="#EF4444"/>
+    <rect x="13" y="10" width="2" height="2" fill="#FBBF24"/>
+    <rect x="8" y="15" width="2" height="2" fill="#38BDF8"/>
+    <rect x="14" y="15" width="2" height="2" fill="#EF4444"/>
+    <rect x="6" y="20" width="2" height="2" fill="#FDE047"/>
+    <rect x="11" y="19" width="2" height="2" fill="#EC4899"/>
+    <rect x="16" y="20" width="2" height="2" fill="#38BDF8"/>
+  </svg>`;
+}
+
+function saplingSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 24" width="58" height="70" shape-rendering="crispEdges">
+    <rect x="8" y="6" width="4" height="4" fill="#4ADE80"/>
+    <rect x="6" y="10" width="8" height="4" fill="#22C55E"/>
+    <rect x="4" y="14" width="12" height="4" fill="#16A34A"/>
+    <rect x="9" y="18" width="2" height="5" fill="#78350F"/>
+    <rect x="9" y="8" width="2" height="2" fill="#FEF08A"/>
+  </svg>`;
+}
+
+function campfireSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="66" height="66" shape-rendering="crispEdges">
+    <rect x="10" y="4" width="4" height="4" fill="#FDE047"/>
+    <rect x="8" y="8" width="8" height="5" fill="#F97316"/>
+    <rect x="10" y="9" width="4" height="4" fill="#FEF08A"/>
+    <rect x="6" y="13" width="12" height="4" fill="#EF4444"/>
+    <rect x="9" y="13" width="6" height="3" fill="#FBBF24"/>
+    <rect x="4" y="17" width="16" height="3" fill="#78350F"/>
+    <rect x="6" y="19" width="12" height="3" fill="#451A03"/>
+  </svg>`;
+}
+
+function samovarSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 52" width="320" height="172" shape-rendering="crispEdges">
+    <!-- Festive Tablecloth -->
+    <rect x="2" y="40" width="92" height="10" fill="#B91C1C"/>
+    <rect x="2" y="40" width="92" height="2" fill="#FDE047"/>
+    <rect x="6" y="45" width="84" height="2" fill="#FCA5A5"/>
+    <!-- Left Tea Cup -->
+    <rect x="14" y="32" width="10" height="8" fill="#F8FAFC"/>
+    <rect x="24" y="34" width="3" height="4" fill="#F8FAFC"/>
+    <rect x="16" y="35" width="6" height="2" fill="#3B82F6"/>
+    <rect x="12" y="39" width="14" height="2" fill="#E2E8F0"/>
+    <!-- Right Tea Cup -->
+    <rect x="72" y="32" width="10" height="8" fill="#F8FAFC"/>
+    <rect x="69" y="34" width="3" height="4" fill="#F8FAFC"/>
+    <rect x="74" y="35" width="6" height="2" fill="#EF4444"/>
+    <rect x="70" y="39" width="14" height="2" fill="#E2E8F0"/>
+    <!-- Bagels (Баранки) -->
+    <rect x="30" y="34" width="6" height="6" fill="#D97706"/>
+    <rect x="32" y="36" width="2" height="2" fill="#78350F"/>
+    <rect x="60" y="34" width="6" height="6" fill="#D97706"/>
+    <rect x="62" y="36" width="2" height="2" fill="#78350F"/>
+    <!-- Samovar Base -->
+    <rect x="40" y="36" width="16" height="4" fill="#B45309"/>
+    <rect x="44" y="33" width="8" height="3" fill="#D97706"/>
+    <!-- Samovar Body -->
+    <rect x="38" y="16" width="20" height="17" fill="#F59E0B"/>
+    <rect x="40" y="16" width="4" height="17" fill="#FEF08A"/>
+    <rect x="54" y="16" width="4" height="17" fill="#B45309"/>
+    <!-- Painted Floral Pattern -->
+    <rect x="46" y="21" width="4" height="4" fill="#DC2626"/>
+    <rect x="47" y="22" width="2" height="2" fill="#FEF08A"/>
+    <rect x="44" y="25" width="2" height="2" fill="#16A34A"/>
+    <rect x="50" y="25" width="2" height="2" fill="#16A34A"/>
+    <!-- Handles -->
+    <rect x="34" y="18" width="4" height="8" fill="#B45309"/>
+    <rect x="35" y="20" width="2" height="4" fill="#1E1B4B"/>
+    <rect x="58" y="18" width="4" height="8" fill="#B45309"/>
+    <rect x="59" y="20" width="2" height="4" fill="#1E1B4B"/>
+    <!-- Tap -->
+    <rect x="47" y="29" width="2" height="4" fill="#78350F"/>
+    <!-- Lid & Chimney -->
+    <rect x="40" y="12" width="16" height="4" fill="#D97706"/>
+    <rect x="44" y="5" width="8" height="7" fill="#F59E0B"/>
+    <rect x="42" y="4" width="12" height="2" fill="#FEF08A"/>
+  </svg>`;
+}
+
+// ==================== VERBATIM OFFICIAL CONTENT ====================
+const LEVELS = [
+  { id: 'start', label: 'Старт', title: 'Стартовый экран', mins: '' },
+  { id: '1-1', label: '1-1', title: '«Назад в 90-е: Наши 14 лет»', mins: '8 мин' },
+  { id: '1-2', label: '1-2', title: '«Кирпичная стена, пропасть или мост?»', mins: '10 мин' },
+  { id: '2-1', label: '2-1', title: '«4 зимние ловушки»', mins: '14 мин' },
+  { id: '2-2', label: '2-2', title: '«Радар настроения»', mins: '6 мин' },
+  { id: '3-1', label: '3-1', title: '«Апгрейд фраз и диалог-батл»', mins: '9 мин' },
+  { id: 'boss', label: 'Босс', title: '«Семейный договор на каникулы»', mins: '7 мин' },
+  { id: 'bonus', label: 'Бонус', title: 'Рефлексия «С чего я начну»', mins: '6 мин' }
+];
+
+const HOST_HINTS = {
+  'start': [
+    '«Добрый вечер, уважаемые родители! Представьте обычный вечер: подросток собирается к друзьям. На вопросы „Куда ты идёшь?“ и „Когда вернёшься?“ он отвечает: „Да рядом, пока не знаю“. Взрослому важно понимать, где находится ребёнок и как с ним связаться. Подростку важно, чтобы с ним считались и доверяли ему.»',
+    '«На каникулах у подростка меняется привычный распорядок: становится больше встреч, переписок и самостоятельных решений. У родителей появляются вопросы: с кем он будет, когда вернётся, что делать, если договорённость нарушена или если он не решается рассказать о трудностях. Сегодня обсудим, как дать подростку больше самостоятельности, сохранив правила безопасности, и как разговаривать с ним, чтобы в сложной ситуации он мог обратиться к вам.»'
+  ],
+  '1-1': [
+    'Инструкция: Предложите родителям вспомнить себя в 13–14 лет. Ответы можно обдумать про себя или обсудить за столом; делиться личными историями необязательно.',
+    'Итог ведущего: «В подростковом возрасте многие проверяют, насколько самостоятельно могут решать и действовать. Вспомните, какие слова взрослых помогали вам, а какие заставляли замолчать. Эта разница важна и сегодня: нам нужно оставаться взрослыми, к которым подросток сможет обратиться, даже если он ошибся.»'
+  ],
+  '1-2': [
+    '«Стремление к самостоятельности естественно для подростка. Подросток учится принимать решения и учитывать их последствия. Иногда в спокойной обстановке он хорошо понимает правило, но в компании ему труднее придерживаться своего решения: он может бояться насмешек или не успеть оценить опасность. Поэтому полезно заранее обсудить не только само правило, но и то, как поступить, если друзья предлагают его нарушить».',
+    'Итог памятки: Правила легче обсуждать, когда подростку понятна их цель и он может предложить посильный для себя способ их соблюдать. За условия безопасности по-прежнему отвечает взрослый.',
+    'Вопрос группе: «Какие условия можно обсуждать с подростком, а какие правила взрослый должен установить из соображений безопасности?»'
+  ],
+  '2-1': [
+    'Задача каждой команды: назвать главный риск и одно действие, о котором можно договориться заранее. На обсуждение в команде отводится 2 минуты.',
+    'Итог уровня 2-1: В каждой из ситуаций взрослому стоит заранее объяснить подростку, как попросить о помощи и что произойдёт, если он позвонит. Это особенно важно, если подросток боится, что его осудят за уже принятое решение.'
+  ],
+  '2-2': [
+    '«Во время каникул меняется привычный распорядок. На настроение могут влиять итоги полугодия, отношения в компании и то, как прошли праздники. Важно сравнивать поведение подростка с тем, каким оно было раньше, замечать длительность изменений и понимать, мешают ли они обычной жизни. Эта таблица помогает выбрать следующий шаг и не предназначена для постановки диагноза».',
+    'Опорная фраза поддержки: «Я вижу, что тебе сейчас трудно. Расскажи, что происходит. Я рядом, и мы вместе обратимся за помощью».'
+  ],
+  '3-1': [
+    'Вкладка А (3–4 минуты): команды сначала предлагают свой вариант мягкой формулировки, затем открываем конструктивную фразу.',
+    'Вкладка Б (5 минут): Родители работают в парах (или внутри команд). Один участник говорит от лица подростка, другой — от лица родителя. Задача взрослого: выслушать, назвать условие безопасности и добиться конкретной договорённости. Через 2 минуты участники меняются ролями. Последнюю минуту отведите на обсуждение.'
+  ],
+  'boss': [
+    '«Предложите подростку спокойно обсудить договорённости до начала каникул. Объясните, какие условия связаны с безопасностью, и выслушайте его предложения. Правила должны быть конкретными: не „приди не поздно“, а „договоримся о времени, месте встречи и о том, кому ты позвонишь, если планы изменятся“».',
+    'Слова заключения: «Мы не можем предусмотреть всё, с чем подросток столкнётся на каникулах. Но можем заранее обсудить условия прогулок, связи и возвращения домой. Особенно важно, чтобы подросток знал: даже если он нарушил договорённость или ошибся, взрослый сначала выслушает и поможет ему оказаться в безопасности. К обсуждению правил можно вернуться позже, спокойно».'
+  ],
+  'bonus': [
+    'Попросите родителей продолжить фразу «Сегодня вечером я…» — можно выбрать один из быстрых примеров или предложить свой вариант. Переключайте режим между «Вырасти зимний лес» и «Самовар желаний». В завершение подведите тёплые итоги по командам и запустите «Финальный салют»!'
+  ]
+};
+
+const L11_QUESTIONS = [
+  'Какие решения вы уже могли принимать самостоятельно?',
+  'Какие правила вам было трудно соблюдать и почему?',
+  'О каких ситуациях вы не решались рассказать взрослым? Что мешало?',
+  'Что или кто помогал вам вовремя остановиться либо обратиться за помощью?'
+];
+
+const L11_SUMMARY = '«В подростковом возрасте многие проверяют, насколько самостоятельно могут решать и действовать. Вспомните, какие слова взрослых помогали вам, а какие заставляли замолчать. Эта разница важна и сегодня: нам нужно оставаться взрослыми, к которым подросток сможет обратиться, даже если он ошибся.»';
+
+const L12_INTRO = '«Стремление к самостоятельности естественно для подростка. Подросток учится принимать решения и учитывать их последствия. Иногда в спокойной обстановке он хорошо понимает правило, но в компании ему труднее придерживаться своего решения: он может бояться насмешек или не успеть оценить опасность. Поэтому полезно заранее обсудить не только само правило, но и то, как поступить, если друзья предлагают его нарушить».';
+
+const L12_APPROACHES = [
+  {
+    name: '🧱 Кирпичная стена / Чрезмерный контроль',
+    example: '«Я запретил. Обсуждать нечего».',
+    note: 'Если правило не объяснено и любые вопросы отвергаются, подростку может стать труднее открыто говорить о своих планах.'
+  },
+  {
+    name: '🕳 Пропасть / Отсутствие правил',
+    example: '«Делай как хочешь, сам разберёшься».',
+    note: 'Подросток остаётся без согласованных условий и не всегда понимает, на какую помощь может рассчитывать.'
+  },
+  {
+    name: '🌉 Мост / Понятные правила и доверие',
+    example: '«Ты можешь пойти. Давай уточним, где вы будете, когда ты вернёшься и как мы свяжемся».',
+    note: 'Взрослый обозначает условия безопасности и оставляет подростку возможность делать выбор в пределах договорённости.'
+  }
+];
+
+const L12_MEMO_SUMMARY = 'Правила легче обсуждать, когда подростку понятна их цель и он может предложить посильный для себя способ их соблюдать. За условия безопасности по-прежнему отвечает взрослый.';
+
+const L12_CARDS = [
+  {
+    quote: '«Ты можешь встретить Новый год у Армана. Напиши, когда придёшь, а в час ночи я за тобой заеду».',
+    answer: 'bridge',
+    explanation: 'Договорённость (Мост). Есть возможность встретиться с друзьями и заранее оговорены связь и возвращение.'
+  },
+  {
+    quote: '«Каждый вечер, пока ты спишь, я читаю твои сообщения. Это для твоей безопасности».',
+    answer: 'wall',
+    explanation: 'Чрезмерный контроль (Кирпичная стена). Тайная проверка может подорвать доверие. При серьёзных опасениях важно открыто обсудить ситуацию и при необходимости обратиться за помощью.'
+  },
+  {
+    quote: '«Гуляй сколько хочешь, только не звони мне, я занята».',
+    answer: 'gap',
+    explanation: 'Отсутствие правил (Пропасть). Не установлено время возвращения, подросток не знает, к кому обратиться.'
+  },
+  {
+    quote: '«Мы договорились всей семьёй оставлять телефоны на кухне с 23:00 до утра. Я тоже оставляю там свой телефон».',
+    answer: 'bridge',
+    explanation: 'Договорённость (Мост). Условия заранее известны, взрослые также соблюдают общее правило.'
+  },
+  {
+    quote: '«Никаких друзей на каникулах. Будешь сидеть дома и готовиться к четверти».',
+    answer: 'wall',
+    explanation: 'Чрезмерный контроль (Кирпичная стена). Полный запрет не помогает согласовать время для учёбы, отдыха и общения.'
+  },
+  {
+    quote: '«Если что-то пойдёт не так, позвони в любое время. Я приеду, а обсудим всё потом».',
+    answer: 'bridge',
+    explanation: 'Договорённость о помощи (Мост). Подросток заранее знает, к кому обратиться и чего ожидать.'
+  }
+];
+
+const L21_PIPES = [
+  {
+    id: 1,
+    shortTitle: 'Праздничная встреча у друзей',
+    fullTitle: 'Труба 1: Праздничная встреча у друзей (Вечеринка Алины)',
+    caseText: 'Четырнадцатилетняя Алина пришла к подруге на новогоднюю встречу. Взрослых дома не оказалось. Позднее пришли старшие ребята, которые принесли алкоголь и электронные сигареты. Алина не хотела пить, но боялась насмешек. Позвонить домой она тоже не решилась: ожидала, что её будут ругать.',
+    questions: 'Что помешало Алине позвонить? Что позволило бы ей уйти из компании? Какие сведения взрослому стоит выяснить, прежде чем согласиться на встречу?',
+    solutionBlocks: [
+      { label: 'Рекомендации психолога:', text: 'Заранее уточнить адрес, наличие взрослых и их контактный телефон; договориться о времени, связи и о том, кто заберёт подростка. Вместе потренировать короткий отказ.' },
+      { label: 'Условная фраза:', text: 'Согласуйте условное сообщение, например «Купи хлеб» — оно означает «Мне нужно уйти, помоги мне».' },
+      { label: 'Главное правило:', text: 'После такого сигнала важно сначала помочь подростку уйти (забрать его), а разговор о случившемся отложить — сначала безопасность, разговор потом, без упрёков.' }
+    ]
+  },
+  {
+    id: 2,
+    shortTitle: 'Опасные развлечения и давление',
+    fullTitle: 'Труба 2: Опасные развлечения и давление сверстников',
+    caseText: 'Компания предлагает выйти на непрочный лёд или подняться на крышу ради видеозаписи. Кто-то говорит: «Докажи, что ты не трус». Подросток понимает, что это опасно, но боится потерять расположение друзей. Подобное давление возможно и тогда, когда ему предлагают попробовать алкоголь или другое опасное вещество: «Все уже попробовали».',
+    questions: 'Почему подросток может согласиться, хотя знает об опасности? Как ему отказать? Что делать, если давление продолжается?',
+    solutionBlocks: [
+      { label: 'Решение и безопасные альтернативы:', text: 'Конкретно назвать опасные места и виды занятий: непрочный лёд, крыши и заброшенные здания, спуски на тюбинге у дороги, катание с прицеплением к транспорту. Обсудить, что подросток смотрит и снимает, без насмешек над его интересами. Предложить безопасные варианты отдыха: каток, лыжи, оборудованную трассу или скалодром. Если подросток сталкивается с давлением, ему важно суметь отказаться, уйти и связаться со взрослым.' }
+    ],
+    refusals: [
+      { pressure: '«Тебе слабо?»', reply: '«Мне не нужно ничего доказывать».' },
+      { pressure: '«Все так делают!»', reply: '«Я сам решаю, буду ли в этом участвовать».' },
+      { pressure: '«Ты что, боишься?»', reply: '«Я понимаю, чем это может закончиться, и не пойду».' },
+      { pressure: '«Тогда ты нам не друг».', reply: '«Я твой друг, но в этом участвовать не буду».' },
+      { pressure: '«Никому не говори».', reply: '«Если кому-то грозит опасность, я позову на помощь».' }
+    ]
+  },
+  {
+    id: 3,
+    shortTitle: 'Заработок в интернете',
+    fullTitle: 'Труба 3: Предложение о заработке в интернете (Подработка Данияра)',
+    caseText: 'Пятнадцатилетнему Данияру написали в мессенджере: для «подработки» нужно передать данные банковской карты или переводить чужие деньги через свой счёт за вознаграждение. Собеседник уверяет, что это обычная практика.',
+    questions: 'Что должно насторожить в таком предложении? Как ответить подростку, если он уже согласился и боится признаться?',
+    solutionBlocks: [
+      { label: 'Дропперство и ст. 232-1 УК РК:', text: 'Передача карты, доступа к счёту или участие в переводах по указанию незнакомого человека могут быть связаны с мошеннической схемой. Так подростка могут вовлечь в дропперство. В Казахстане ответственность за соответствующие незаконные действия предусмотрена статьёй 232-1 Уголовного кодекса РК.', highlight: true },
+      { label: 'Главное правило:', text: 'Банковскую карту, пароль и коды из сообщений нельзя передавать посторонним. Предложение о подработке подросток сначала обсуждает со взрослым. Если такие сведения уже переданы или подросток согласился на перевод, важно сразу сообщить взрослому, чтобы тот мог помочь.' },
+      { label: 'Опорная фраза для разговора:', text: '«Если тебе предложат заработок и попросят карту, пароль или код, ничего не отправляй и сначала поговори со мной. Даже если ты уже согласился, всё равно скажи мне».' }
+    ]
+  },
+  {
+    id: 4,
+    shortTitle: 'Ночные переписки, травля и шантаж',
+    fullTitle: 'Труба 4: Ночные переписки, травля и шантаж',
+    caseText: 'На каникулах подросток подолгу переписывается ночью и поздно просыпается. После некоторых сообщений он выглядит подавленным или раздражённым, болезненно реагирует на уведомления. Возможная причина для разговора: его травят в чате либо незнакомый человек просит личные фотографии, а затем угрожает их распространить.',
+    questions: 'Какие признаки должны насторожить взрослого и каков порядок действий при травле или шантаже?',
+    solutionBlocks: [
+      { label: 'Что может насторожить:', text: 'Резкое изменение привычек, необъяснимые просьбы дать деньги, внезапная смена аккаунта, отказ от встреч с друзьями. Ни один из этих признаков сам по себе не доказывает, что подросток столкнулся с травлей или шантажом. Повод поговорить возникает, если изменения необычны для него, повторяются или сочетаются.' },
+      { label: 'Алгоритм действий:', text: '1) спокойно выслушать подростка и поблагодарить за то, что он рассказал; 2) не переводить деньги и не выполнять требования шантажиста; 3) сохранить переписку и сообщения с угрозами; 4) при шантаже или угрозах обратиться в полицию по номеру 102; 5) для психологической поддержки при необходимости обратиться к педагогу-психологу.', highlight: true },
+      { label: 'Опорная фраза:', text: '«Ты можешь обратиться ко мне, даже если ошибся. Давай разберёмся вместе».' }
+    ]
+  }
+];
+
+const L21_SUMMARY = 'В каждой из ситуаций взрослому стоит заранее объяснить подростку, как попросить о помощи и что произойдёт, если он позвонит. Это особенно важно, если подросток боится, что его осудят за уже принятое решение.';
+
+const L22_INTRO = '«Во время каникул меняется привычный распорядок. На настроение могут влиять итоги полугодия, отношения в компании и то, как прошли праздники. Важно сравнивать поведение подростка с тем, каким оно было раньше, замечать длительность изменений и понимать, мешают ли они обычной жизни. Эта таблица помогает выбрать следующий шаг и не предназначена для постановки диагноза».';
+
+const L22_CARDS = [
+  { id: 1, zone: 'green', text: 'Хочет чаще видеть друзей или побыть один; закрывает дверь в комнату.' },
+  { id: 2, zone: 'green', text: 'Иногда спорит, раздражается, переживает из-за оценок.' },
+  { id: 3, zone: 'green', text: 'Позднее просыпается в свободные дни.' },
+  { id: 4, zone: 'yellow', text: 'Стал избегать и семьи, и друзей; резко изменилось его общение; появились деньги или вещи непонятного происхождения.' },
+  { id: 5, zone: 'yellow', text: 'Подавленность, вспышки гнева или утрата интереса сохраняются; подростку стало трудно справляться с обычными делами.' },
+  { id: 6, zone: 'yellow', text: 'Сон или питание заметно изменились, а подросток не возвращается к привычному распорядку.' },
+  { id: 7, zone: 'red', text: 'Длительная выраженная изоляция, признаки употребления алкоголя или других веществ, заметное ухудшение состояния.' },
+  { id: 8, zone: 'red', text: 'Повреждения, которые могут быть связаны с самоповреждением; прямые или косвенные высказывания о нежелании жить; прощальное поведение.' },
+  { id: 9, zone: 'red', text: 'Есть непосредственная угроза жизни или здоровью подростка.' }
+];
+
+const L31_PAIRS = [
+  { bad: '«Куда опять собрался?»', good: '«Расскажешь, какие у тебя планы на вечер?»' },
+  { bad: '«Знаю я твоих друзей».', good: '«Мне важно познакомиться с ребятами, с которыми ты общаешься».' },
+  { bad: '«Попробуй только прийти поздно!»', good: '«Давай договоримся о времени возвращения. Если планы изменятся, напиши мне».' },
+  { bad: '«Ты вообще о нас думаешь?»', good: '«Мне важно знать, что ты в безопасности».' },
+  { bad: '«Я в твоём возрасте…»', good: '«Как тебе сейчас в этой ситуации? Какая помощь была бы полезна?»' },
+  { bad: '«Сам виноват, сам и разбирайся».', good: '«Ты можешь обратиться ко мне, даже если ошибся. Давай разберёмся вместе».' }
+];
+
+const L31_ROLEPLAY_CARDS = [
+  'Подросток хочет встретить Новый год у друга, родителей которого вы не знаете.',
+  'Подросток собирается вечером с друзьями на каток в другом районе города.',
+  'Подросток третью ночь подряд не спит до четырёх утра, а днём раздражён.',
+  'В интернете подростку предложили работу с необычно высоким заработком за день.'
+];
+
+const BOSS_INTRO = '«Предложите подростку спокойно обсудить договорённости до начала каникул. Объясните, какие условия связаны с безопасностью, и выслушайте его предложения. Правила должны быть конкретными: не „приди не поздно“, а „договоримся о времени, месте встречи и о том, кому ты позвонишь, если планы изменятся“».';
+
+const BOSS_KEYS = [
+  'Места. Где можно бывать? Куда не идём: непрочный лёд, крыши, стройки, заброшенные здания, квартиры, где нет взрослых.',
+  'Компания. С кем подросток будет? Как связаться с родителями друга?',
+  'Время и возвращение. Когда вернуться в обычный день и в новогоднюю ночь? Кто забирает?',
+  'Связь. Как сообщить «я на месте» или «я выхожу»? Что делать, если планы изменились или телефон разрядился?',
+  'Телефон и сон. Во сколько заканчивается пользование телефоном перед сном? Какое правило соблюдают взрослые?',
+  'Деньги. Не передаём карту, пароли и коды. Предложение о подработке сначала обсуждаем со взрослым.',
+  'Если договорённость нарушена. Какие понятные и заранее согласованные последствия применяются? Как вернуться к разговору без крика и унижения?',
+  'Если нужна помощь. Кому звоним? Какое сообщение означает, что подростка нужно забрать?'
+];
+
+const BOSS_HOME_PHRASES = [
+  '«На этих каникулах я готов(а) дать тебе больше самостоятельности в том, чтобы…»',
+  '«Для меня важно, чтобы мы соблюдали следующую договорённость: …»',
+  '«Ты можешь позвонить мне, если…»'
+];
+
+const BOSS_CONCLUSION = '«Мы не можем предусмотреть всё, с чем подросток столкнётся на каникулах. Но можем заранее обсудить условия прогулок, связи и возвращения домой. Особенно важно, чтобы подросток знал: даже если он нарушил договорённость или ошибся, взрослый сначала выслушает и поможет ему оказаться в безопасности. К обсуждению правил можно вернуться позже, спокойно».';
+
+const BONUS_QUICK_EXAMPLES = [
+  'спрошу, где ребёнок хочет встретить Новый год',
+  'предложу договорённость о звонке в трудной ситуации',
+  'обсужу, как проверить предложение о подработке'
+];
+
+const TEAM_COLORS = [
+  { main: '#EF4444', dark: '#991B1B', title: 'Мастера доверия и диалога' },
+  { main: '#22C55E', dark: '#166534', title: 'Хранители семейного тепла' },
+  { main: '#F59E0B', dark: '#B45309', title: 'Архитекторы мостов и правил' },
+  { main: '#38BDF8', dark: '#0369A1', title: 'Звёзды мудрых договорённостей' }
+];
+
+// ==================== UTILS ====================
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+
+// ==================== 8-BIT WEB AUDIO ENGINE ====================
+const SFX = {
+  ctx: null,
+  enabled: true,
+  ensure() {
+    if (!this.enabled) return null;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    } catch (_) {
+      return null;
+    }
+  },
+  tone(freq, startOffset, dur, type = 'square', vol = 0.08, endFreq = null) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
+    }
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  },
+  noise(startOffset, dur, vol = 0.05) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.45));
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, ctx.currentTime + startOffset);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(ctx.currentTime + startOffset);
+  },
+  playStart() {
+    [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => {
+      this.tone(f, i * 0.075, i === 5 ? 0.25 : 0.07, 'square', 0.07);
+    });
+  },
+  playCoin() {
+    this.tone(987.77, 0, 0.07, 'square', 0.075);      // B5
+    this.tone(1318.51, 0.075, 0.22, 'square', 0.075); // E6
+  },
+  playPipe() {
+    for (let i = 0; i < 3; i++) {
+      this.tone(420, i * 0.11, 0.095, 'square', 0.065, 110);
+    }
+  },
+  playPowerUp() {
+    const notes = [392, 493.88, 587.33, 783.99, 987.77, 1174.66];
+    notes.forEach((f, i) => this.tone(f, i * 0.055, 0.08, 'triangle', 0.09));
+  },
+  playError() {
+    this.tone(210, 0, 0.11, 'triangle', 0.08);
+    this.tone(155, 0.11, 0.18, 'triangle', 0.08);
+  },
+  playBell() {
+    [0, 0.18, 0.36].forEach(t => {
+      this.tone(880, t, 0.13, 'square', 0.07);
+      this.tone(1320, t + 0.02, 0.11, 'triangle', 0.05);
+    });
+  },
+  playFireworks() {
+    const fanfare = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.51];
+    fanfare.forEach((f, i) => this.tone(f, i * 0.09, i === fanfare.length - 1 ? 0.38 : 0.085, 'square', 0.07));
+    [0.25, 0.65, 1.05, 1.45].forEach(t => this.noise(t, 0.18, 0.05));
+  }
+};
+
+// ==================== GAME STATE ====================
+const state = {
+  level: 'start',
+  visited: new Set(['start']),
+  teamCount: 4,
+  teamsCollapsed: false,
+  hostHintOpen: false,
+  startIntroOpen: false,
+  teams: [
+    { name: 'Команда 1', hearts: 0, snow: 0 },
+    { name: 'Команда 2', hearts: 0, snow: 0 },
+    { name: 'Команда 3', hearts: 0, snow: 0 },
+    { name: 'Команда 4', hearts: 0, snow: 0 }
+  ],
+  // Global timer
+  timerTotal: 120,
+  timerLeft: 120,
+  timerRunning: false,
+  timerInterval: null,
+  // Level 1-1
+  l11Opened: [false, false, false, false],
+  l11Selected: -1,
+  l11ShowSummary: false,
+  // Level 1-2
+  l12MemoOpen: true,
+  l12Idx: 0,
+  l12Answers: Array(6).fill(null),
+  // Level 2-1
+  l21ActivePipe: 1,
+  l21Done: [false, false, false, false],
+  l21ShowSol: [false, false, false, false],
+  l21RefusalOpen: [false, false, false, false, false],
+  // Level 2-2
+  l22Order: [],
+  l22Placed: {}, // cardId -> 'green' | 'yellow' | 'red'
+  l22Checked: false,
+  // Level 3-1
+  l31Tab: 'A',
+  l31Upgraded: Array(6).fill(false),
+  l31HighlightedCard: -1,
+  // Level 3-1 staged 2+2+1 timer
+  rpPhases: [
+    { label: 'Раунд 1', sec: 120, banner: 'Раунд 1: Родитель и Подросток (2:00)' },
+    { label: 'Раунд 2', sec: 120, banner: '🔄 Смена ролей! Раунд 2 (2:00)' },
+    { label: 'Итоги', sec: 60, banner: '💬 Обсуждение в парах (1:00)' }
+  ],
+  rpPhaseIdx: 0,
+  rpLeft: 120,
+  rpRunning: false,
+  rpInterval: null,
+  rpBanner: 'Готовы к диалог-батлу: 2 + 2 + 1 мин',
+  // Boss
+  bossInputs: Array(8).fill(''),
+  bossFound: Array(8).fill(false),
+  bossShowConclusion: false,
+  // Bonus
+  bonusMode: 'forest', // 'forest' | 'samovar'
+  bonusSymbol: 'tree', // 'tree' | 'sapling' | 'fire'
+  bonusDraft: '',
+  forestItems: [],
+  samovarItems: [],
+  fireworksActive: false
+};
+
+function shuffleL22() {
+  const arr = L22_CARDS.map(c => c.id);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  state.l22Order = arr;
+}
+shuffleL22();
+
+// ==================== GLOBAL TIMER LOGIC ====================
+function setGlobalTimer(seconds, autoStart = false) {
+  stopGlobalTimer();
+  state.timerTotal = seconds;
+  state.timerLeft = seconds;
+  updateTimerUI();
+  if (autoStart) startGlobalTimer();
+}
+function startGlobalTimer() {
+  if (state.timerRunning) return;
+  if (state.timerLeft <= 0) state.timerLeft = state.timerTotal;
+  state.timerRunning = true;
+  state.timerInterval = setInterval(() => {
+    state.timerLeft--;
+    if (state.timerLeft <= 0) {
+      state.timerLeft = 0;
+      stopGlobalTimer();
+      SFX.playBell();
+    }
+    updateTimerUI();
+  }, 1000);
+  updateTimerUI();
+}
+function stopGlobalTimer() {
+  state.timerRunning = false;
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  updateTimerUI();
+}
+function toggleGlobalTimer() {
+  if (state.timerRunning) stopGlobalTimer();
+  else startGlobalTimer();
+}
+function updateTimerUI() {
+  const readout = document.getElementById('timerReadout');
+  const bar = document.getElementById('timerBarFill');
+  const btn = document.getElementById('timerToggleBtn');
+  if (!readout) return;
+  readout.textContent = fmtTime(state.timerLeft);
+  readout.classList.toggle('urgent', state.timerLeft <= 10 && state.timerLeft > 0);
+  const pct = state.timerTotal > 0 ? (state.timerLeft / state.timerTotal) * 100 : 0;
+  bar.style.width = pct + '%';
+  btn.textContent = state.timerRunning ? '⏸' : '▶';
+}
+
+// ==================== 3-1 STAGED 2+2+1 TIMER ====================
+function stopRpTimer() {
+  state.rpRunning = false;
+  if (state.rpInterval) {
+    clearInterval(state.rpInterval);
+    state.rpInterval = null;
+  }
+}
+function resetRpTimer() {
+  stopRpTimer();
+  state.rpPhaseIdx = 0;
+  state.rpLeft = state.rpPhases[0].sec;
+  state.rpBanner = 'Готовы к диалог-батлу: 2 + 2 + 1 мин';
+  renderStage();
+}
+function startRpTimer() {
+  if (state.rpRunning) return;
+  state.rpRunning = true;
+  state.rpBanner = state.rpPhases[state.rpPhaseIdx].banner;
+  state.rpInterval = setInterval(() => {
+    state.rpLeft--;
+    if (state.rpLeft <= 0) {
+      if (state.rpPhaseIdx < state.rpPhases.length - 1) {
+        state.rpPhaseIdx++;
+        state.rpLeft = state.rpPhases[state.rpPhaseIdx].sec;
+        state.rpBanner = state.rpPhases[state.rpPhaseIdx].banner;
+        SFX.playBell();
+      } else {
+        state.rpLeft = 0;
+        stopRpTimer();
+        state.rpBanner = '🎉 Диалог-батл завершён! Переходите к обсуждению вопросов ниже.';
+        SFX.playPowerUp();
+      }
+    }
+    updateRpTimerDOM();
+  }, 1000);
+  renderStage();
+}
+function nextRpPhase() {
+  if (state.rpPhaseIdx < state.rpPhases.length - 1) {
+    state.rpPhaseIdx++;
+    state.rpLeft = state.rpPhases[state.rpPhaseIdx].sec;
+    state.rpBanner = state.rpPhases[state.rpPhaseIdx].banner;
+    SFX.playBell();
+    renderStage();
+  }
+}
+function updateRpTimerDOM() {
+  const clock = document.getElementById('rpClock');
+  const banner = document.getElementById('rpBanner');
+  if (clock) clock.textContent = fmtTime(state.rpLeft);
+  if (banner) banner.textContent = state.rpBanner;
+  state.rpPhases.forEach((_, idx) => {
+    const el = document.getElementById('rpPhase' + idx);
+    if (!el) return;
+    el.className = 'rp-phase' + (idx === state.rpPhaseIdx ? ' active' : idx < state.rpPhaseIdx ? ' done' : '');
+  });
+}
+
+// ==================== NAVIGATION & HUD ====================
+function goLevel(id) {
+  state.level = id;
+  state.visited.add(id);
+  if (id !== 'bonus') stopFireworks();
+  renderHUD();
+  renderHostDrawer();
+  renderStage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderHUD() {
+  const nav = document.getElementById('levelNav');
+  nav.innerHTML = LEVELS.map(lv => {
+    const active = state.level === lv.id ? ' active' : '';
+    const star = state.visited.has(lv.id) && state.level !== lv.id ? '<span class="star-badge">★</span>' : '';
+    return `<button class="nav-btn${active}" data-level="${lv.id}" onclick="goLevel('${lv.id}')">${esc(lv.label)}${star}</button>`;
+  }).join('');
+
+  const sndBtn = document.getElementById('soundBtn');
+  sndBtn.textContent = SFX.enabled ? '🔊 Звук' : '🔇 Выкл';
+  sndBtn.classList.toggle('muted', !SFX.enabled);
+
+  const hintBtn = document.getElementById('hintBtn');
+  hintBtn.classList.toggle('active', state.hostHintOpen);
+
+  const teamsBtn = document.getElementById('teamsToggleBtn');
+  teamsBtn.classList.toggle('active', !state.teamsCollapsed);
+
+  renderTeamBar();
+}
+
+function renderTeamBar() {
+  const bar = document.getElementById('teamBar');
+  bar.classList.toggle('collapsed', state.teamsCollapsed);
+  let html = '';
+  for (let i = 0; i < state.teamCount; i++) {
+    const t = state.teams[i];
+    const col = TEAM_COLORS[i];
+    html += `
+      <div class="team-chip">
+        <div class="team-avatar">${hatSVG(col.main, col.dark, 30)}</div>
+        <input class="team-name-input" type="text" value="${esc(t.name)}" aria-label="Название команды ${i + 1}"
+          oninput="state.teams[${i}].name = this.value" />
+        <div class="score-pill" title="Сердечки доверия">
+          <span>❤️</span>
+          <button class="score-btn minus" onclick="addScore(${i}, 'hearts', -1)">−</button>
+          <span class="score-val" id="t${i}hearts">${t.hearts}</span>
+          <button class="score-btn plus" onclick="addScore(${i}, 'hearts', 1)">+</button>
+        </div>
+        <div class="score-pill" title="Снежинки">
+          <span>❄️</span>
+          <button class="score-btn minus" onclick="addScore(${i}, 'snow', -1)">−</button>
+          <span class="score-val" id="t${i}snow">${t.snow}</span>
+          <button class="score-btn plus" onclick="addScore(${i}, 'snow', 1)">+</button>
+        </div>
+      </div>
+    `;
+  }
+  bar.innerHTML = html;
+}
+
+function addScore(idx, field, delta) {
+  state.teams[idx][field] = Math.max(0, state.teams[idx][field] + delta);
+  if (delta > 0) SFX.playCoin();
+  const el = document.getElementById('t' + idx + field);
+  if (el) el.textContent = state.teams[idx][field];
+  if (state.level === 'bonus') renderStage();
+}
+
+function renderHostDrawer() {
+  const drawer = document.getElementById('hostDrawer');
+  drawer.classList.toggle('open', state.hostHintOpen);
+  const lv = LEVELS.find(l => l.id === state.level);
+  document.getElementById('hostDrawerTitle').textContent = '📋 Подсказка ведущего · ' + lv.label;
+  const paragraphs = HOST_HINTS[state.level] || [];
+  document.getElementById('hostDrawerBody').innerHTML = paragraphs.map(p => '<p>' + esc(p) + '</p>').join('');
+}
+
+function toggleHostDrawer() {
+  state.hostHintOpen = !state.hostHintOpen;
+  renderHUD();
+  renderHostDrawer();
+}
+
+function toggleTeamsBar() {
+  state.teamsCollapsed = !state.teamsCollapsed;
+  renderHUD();
+}
+
+function toggleSound() {
+  SFX.enabled = !SFX.enabled;
+  if (SFX.enabled) SFX.playCoin();
+  renderHUD();
+}
+
+function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  } catch (_) {}
+}
+
+function renderAuthorFooter(compact = false) {
+  return `
+    <div class="author-footer" style="${compact ? 'padding:10px 14px;' : ''}">
+      <div class="author-info">
+        <div class="author-name">Автор: Сагидуллина Надежда Юрьевна</div>
+        <div class="author-cta">Для приобретения или создания подобных игр обращайтесь:</div>
+      </div>
+      <div class="author-contacts">
+        <div class="contact-item">
+          <div class="contact-qr">${QR_IG_SVG}</div>
+          <a class="contact-btn ig" href="https://www.instagram.com/skaibynadezhda/" target="_blank" rel="noopener">Instagram · @skaibynadezhda</a>
+        </div>
+        <div class="contact-item">
+          <div class="contact-qr">${QR_WA_SVG}</div>
+          <a class="contact-btn wa" href="https://wa.me/77760221292" target="_blank" rel="noopener">WhatsApp · +7 776 022 12 92</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== STAGE RENDERERS ====================
+function renderStage() {
+  const stage = document.getElementById('stage');
+  switch (state.level) {
+    case 'start': stage.innerHTML = viewStart(); break;
+    case '1-1': stage.innerHTML = viewL11(); break;
+    case '1-2': stage.innerHTML = viewL12(); break;
+    case '2-1': stage.innerHTML = viewL21(); break;
+    case '2-2': stage.innerHTML = viewL22(); break;
+    case '3-1': stage.innerHTML = viewL31(); break;
+    case 'boss': stage.innerHTML = viewBoss(); break;
+    case 'bonus': stage.innerHTML = viewBonus(); break;
+  }
+}
+
+function levelHeaderHTML(badge, title, mins) {
+  return `
+    <div class="level-header">
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span class="level-badge">${esc(badge)}</span>
+        <h1 class="level-title">${esc(title)}</h1>
+      </div>
+      ${mins ? `<div class="level-meta">⏱ ${esc(mins)}</div>` : ''}
+    </div>
+  `;
+}
+
+// ---------- 3.0 START SCREEN ----------
+function viewStart() {
+  const teamInputs = Array.from({ length: state.teamCount }, (_, i) => {
+    const col = TEAM_COLORS[i];
+    return `
+      <div class="team-setup-item">
+        ${hatSVG(col.main, col.dark, 34)}
+        <input type="text" value="${esc(state.teams[i].name)}" aria-label="Название команды ${i + 1}"
+          oninput="state.teams[${i}].name = this.value; renderTeamBar();" />
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="start-hero">
+      <h1 class="start-title">МИССИЯ «КАНИКУЛЫ»: 8-БИТНЫЙ НОВЫЙ ГОД</h1>
+      <p class="start-subtitle">Подросток на каникулах: самостоятельность, семейные договорённости и безопасность · 9 классы · 28 декабря 2026 — 10 января 2027</p>
+      <div style="display:flex;justify-content:center;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+        <span class="level-badge" style="background:#38BDF8;color:#082F49;">🎮 7 УРОВНЕЙ · 60 МИНУТ</span>
+        <span class="level-badge" style="background:#22C55E;color:#052E16;">☕ ФОРМАТ ЧАЕПИТИЯ</span>
+        <span class="level-badge" style="background:#FBBF24;color:#451A03;">❄️ 100% ОФЛАЙН</span>
+      </div>
+    </div>
+
+    <div class="start-grid">
+      <div class="card-dark">
+        <div class="pixel-font" style="font-size:17px;color:#FDE047;margin-bottom:10px;">👥 НАСТРОЙКА КОМАНД (2–4 СТОЛА)</div>
+        <div class="team-count-btns">
+          ${[2, 3, 4].map(n => `
+            <button class="btn-retro ${state.teamCount === n ? '' : 'ghost'}" style="padding:7px 14px;font-size:14px;"
+              onclick="setTeamCount(${n})">${n} команды</button>
+          `).join('')}
+        </div>
+        <div class="team-setup-list">${teamInputs}</div>
+      </div>
+
+      <div class="card-dark" style="display:flex;flex-direction:column;gap:12px;">
+        <button class="btn-retro green btn-start-big" onclick="startMission()">▶ START / НАЧАТЬ МИССИЮ</button>
+        <button class="btn-retro ghost" style="justify-content:center;" onclick="state.startIntroOpen = !state.startIntroOpen; renderStage();">
+          ${state.startIntroOpen ? '▲ Скрыть вводные слова ведущего' : '📋 Вводная подсказка ведущего (слова психолога)'}
+        </button>
+        ${state.startIntroOpen ? `
+          <div class="card-light" style="font-size:16px;padding:14px 16px;">
+            <p style="margin:0 0 8px;">${esc(HOST_HINTS.start[0])}</p>
+            <p style="margin:0;">${esc(HOST_HINTS.start[1])}</p>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+
+    ${renderAuthorFooter(false)}
+  `;
+}
+
+function setTeamCount(n) {
+  state.teamCount = n;
+  SFX.playCoin();
+  renderTeamBar();
+  renderStage();
+}
+
+function startMission() {
+  SFX.playStart();
+  goLevel('1-1');
+}
+
+// ---------- 3.1 LEVEL 1-1 ----------
+function viewL11() {
+  const blocks = L11_QUESTIONS.map((q, i) => {
+    const opened = state.l11Opened[i];
+    const selected = state.l11Selected === i;
+    return `
+      <button class="qblock-btn${opened ? ' opened' : ''}${selected ? ' selected' : ''}" id="qblock${i}" onclick="hitQBlock(${i})">
+        <div class="qblock-symbol">${opened ? '✓' : '?'}</div>
+        <div class="qblock-label">БЛОК ${i + 1} [?]</div>
+      </button>
+    `;
+  }).join('');
+
+  const activeQ = state.l11Selected >= 0 ? L11_QUESTIONS[state.l11Selected] : null;
+
+  return `
+    ${levelHeaderHTML('УРОВЕНЬ 1-1', '«Назад в 90-е: Наши 14 лет»', '8 минут')}
+
+    <div class="card-dark">
+      <strong>Инструкция ведущего:</strong> Предложите родителям вспомнить себя в 13–14 лет. Ответы можно обдумать про себя или обсудить за столом; делиться личными историями необязательно.
+    </div>
+
+    <div class="qblocks-grid">${blocks}</div>
+
+    <div class="card-light question-spotlight">
+      ${activeQ ? `
+        <div class="pixel-font" style="font-size:14px;color:#B45309;">БЛОК ${state.l11Selected + 1} · УПРАЖНЕНИЕ «МОЯ САМОСТОЯТЕЛЬНОСТЬ В ПОДРОСТКОВОМ ВОЗРАСТЕ»</div>
+        <div class="question-spotlight-text">${esc(activeQ)}</div>
+      ` : `
+        <div style="text-align:center;color:#475569;font-size:20px;">
+          Нажмите на любой золотой блок <strong>[?]</strong>, чтобы открыть вопрос для обсуждения за столами.
+        </div>
+      `}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <button class="btn-retro" onclick="toggleL11Summary()">
+        ${state.l11ShowSummary ? '▲ Скрыть итог ведущего' : '⭐ Открыть итог ведущего'}
+      </button>
+      <button class="btn-retro green" onclick="goLevel('1-2')">Далее: Уровень 1-2 →</button>
+    </div>
+
+    ${state.l11ShowSummary ? `
+      <div class="card-gold">
+        <div class="pixel-font" style="font-size:15px;color:#92400E;margin-bottom:6px;">ИТОГ ВЕДУЩЕГО (СЛОВА ПЕДАГОГА-ПСИХОЛОГА)</div>
+        <div>${esc(L11_SUMMARY)}</div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function hitQBlock(i) {
+  state.l11Opened[i] = true;
+  state.l11Selected = i;
+  SFX.playCoin();
+  renderStage();
+  const el = document.getElementById('qblock' + i);
+  if (el) {
+    el.classList.add('hit');
+    setTimeout(() => el.classList.remove('hit'), 380);
+  }
+}
+
+function toggleL11Summary() {
+  state.l11ShowSummary = !state.l11ShowSummary;
+  if (state.l11ShowSummary) SFX.playPowerUp();
+  renderStage();
+}
+
+// ---------- 3.2 LEVEL 1-2 ----------
+function viewL12() {
+  const card = L12_CARDS[state.l12Idx];
+  const userAns = state.l12Answers[state.l12Idx];
+  const isRight = userAns === card.answer;
+
+  const opts = [
+    { key: 'wall', label: '🧱 Кирпичная стена · Чрезмерный контроль' },
+    { key: 'gap', label: '🕳 Пропасть · Отсутствие правил' },
+    { key: 'bridge', label: '🌉 Мост · Договорённость' }
+  ];
+
+  return `
+    ${levelHeaderHTML('УРОВЕНЬ 1-2', '«Кирпичная стена, пропасть или мост?»', '10 минут')}
+
+    <div class="card-light">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="pixel-font" style="font-size:16px;color:#1E3A7A;">📘 ПАМЯТКА О 3 ПОДХОДАХ</div>
+        <button class="btn-retro ghost" style="padding:5px 12px;font-size:13px;" onclick="state.l12MemoOpen = !state.l12MemoOpen; renderStage();">
+          ${state.l12MemoOpen ? '▲ Свернуть памятку' : '▼ Развернуть памятку'}
+        </button>
+      </div>
+      ${state.l12MemoOpen ? `
+        <p style="margin:10px 0 8px;">${esc(L12_INTRO)}</p>
+        <table class="memo-table">
+          <thead>
+            <tr><th>Игровая метафора и подход</th><th>Пример высказывания</th><th>Что важно учитывать</th></tr>
+          </thead>
+          <tbody>
+            ${L12_APPROACHES.map(a => `
+              <tr>
+                <td><strong>${esc(a.name)}</strong></td>
+                <td><em>${esc(a.example)}</em></td>
+                <td>${esc(a.note)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="background:#EFF6FF;border-left:5px solid #2563EB;padding:10px 14px;border-radius:6px;font-weight:600;">
+          Итог памятки: ${esc(L12_MEMO_SUMMARY)}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="card-light">
+      <div class="card-stepper">
+        <div class="pixel-font" style="font-size:16px;color:#1E3A7A;">КАРТОЧКА ${state.l12Idx + 1} ИЗ 6</div>
+        <div class="step-dots">
+          ${L12_CARDS.map((_, idx) => {
+            const cls = idx === state.l12Idx ? ' active' : state.l12Answers[idx] ? ' answered' : '';
+            return `<button class="step-dot${cls}" onclick="state.l12Idx=${idx}; renderStage();">${idx + 1}</button>`;
+          }).join('')}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-retro ghost" style="padding:6px 12px;font-size:14px;" onclick="state.l12Idx=Math.max(0,state.l12Idx-1); renderStage();">◀ Назад</button>
+          <button class="btn-retro blue" style="padding:6px 12px;font-size:14px;" onclick="state.l12Idx=Math.min(5,state.l12Idx+1); renderStage();">Вперёд ▶</button>
+        </div>
+      </div>
+
+      <div class="quote-box">${esc(card.quote)}</div>
+
+      <div class="choice-grid-3">
+        ${opts.map(o => {
+          let cls = '';
+          if (userAns) {
+            if (o.key === card.answer) cls = ' correct';
+            else if (o.key === userAns) cls = ' wrong';
+          }
+          return `<button class="choice-btn${cls}" onclick="answerL12('${o.key}')">${esc(o.label)}</button>`;
+        }).join('')}
+      </div>
+
+      ${userAns ? `
+        <div class="feedback-box${isRight ? '' : ' wrong-fb'}">
+          <strong>${isRight ? '✅ Верно!' : '💡 Разбор психолога:'}</strong> ${esc(card.explanation)}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="card-gold" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div>
+        <strong>Вопрос группе:</strong> «Какие условия можно обсуждать с подростком, а какие правила взрослый должен установить из соображений безопасности?»
+      </div>
+      <button class="btn-retro green" onclick="goLevel('2-1')">Далее: Уровень 2-1 →</button>
+    </div>
+  `;
+}
+
+function answerL12(key) {
+  const card = L12_CARDS[state.l12Idx];
+  state.l12Answers[state.l12Idx] = key;
+  if (key === card.answer) SFX.playPowerUp();
+  else SFX.playError();
+  renderStage();
+}
+
+// ---------- 3.3 LEVEL 2-1 ----------
+function viewL21() {
+  const p = L21_PIPES[state.l21ActivePipe - 1];
+  const solOpen = state.l21ShowSol[state.l21ActivePipe - 1];
+
+  return `
+    ${levelHeaderHTML('УРОВЕНЬ 2-1', '«4 зимние ловушки»', '14 минут')}
+
+    <div class="card-dark">
+      <strong>Задача каждой команды:</strong> назвать главный риск и одно действие, о котором можно договориться заранее. Нажмите на зелёную трубу, чтобы открыть кейс и запустить таймер на 2 минуты.
+    </div>
+
+    <div class="pipes-grid">
+      ${L21_PIPES.map((pipe, idx) => {
+        const active = state.l21ActivePipe === pipe.id ? ' active' : '';
+        const done = state.l21Done[idx];
+        return `
+          <div class="pipe-card${active}${done ? ' done' : ''}" onclick="openPipe(${pipe.id})">
+            ${pipeSVG(pipe.id, done)}
+            <div class="pipe-title">ТРУБА ${pipe.id}</div>
+            <div class="pipe-sub">${esc(pipe.shortTitle)}</div>
+            ${done ? '<span class="pipe-done-badge">✓ ПРОЙДЕНО</span>' : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="card-light">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="pixel-font" style="font-size:18px;color:#15803D;">${esc(p.fullTitle)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-retro blue" style="padding:7px 14px;font-size:14px;" onclick="setGlobalTimer(120, true); SFX.playCoin();">⏱ Таймер 2 мин (обсуждение)</button>
+          <button class="btn-retro" style="padding:7px 14px;font-size:14px;" onclick="togglePipeSolution(${p.id - 1})">
+            ${solOpen ? '▲ Скрыть решение психолога' : '🔑 Открыть решение и рекомендации психолога'}
+          </button>
+        </div>
+      </div>
+
+      <div style="background:#F1F5F9;border-left:6px solid #16A34A;padding:14px 16px;border-radius:6px;margin-bottom:12px;">
+        <strong>Кейс:</strong> ${esc(p.caseText)}
+      </div>
+
+      <div style="background:#EFF6FF;border-left:6px solid #2563EB;padding:12px 16px;border-radius:6px;">
+        <strong>Вопросы команде:</strong> ${esc(p.questions)}
+      </div>
+
+      ${solOpen ? `
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
+          ${p.solutionBlocks.map(b => `
+            <div style="padding:12px 16px;border-radius:8px;background:${b.highlight ? '#FEF2F2' : '#ECFDF5'};border:2px solid ${b.highlight ? '#EF4444' : '#10B981'};">
+              <strong style="color:${b.highlight ? '#991B1B' : '#065F46'};">${esc(b.label)}</strong> ${esc(b.text)}
+            </div>
+          `).join('')}
+
+          ${p.refusals ? `
+            <div style="margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong style="color:#15803D;">Интерактивная таблица 5 фраз отказа (нажмите на строку или откройте все):</strong>
+                <button class="btn-retro green" style="padding:5px 12px;font-size:13px;" onclick="revealAllRefusals()">Показать все 5 фраз</button>
+              </div>
+              <table class="refusal-table">
+                <thead><tr><th>№</th><th>Что может сказать компания</th><th>Возможный ответ подростка (фраза отказа)</th></tr></thead>
+                <tbody>
+                  ${p.refusals.map((r, rIdx) => `
+                    <tr class="refusal-row" onclick="toggleRefusal(${rIdx})">
+                      <td><strong>${rIdx + 1}</strong></td>
+                      <td>${esc(r.pressure)}</td>
+                      <td>${state.l21RefusalOpen[rIdx] ? `<strong style="color:#065F46;">${esc(r.reply)}</strong>` : '<span class="refusal-hidden">Нажмите, чтобы открыть ответ</span>'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="card-gold" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div><strong>Итог уровня 2-1:</strong> ${esc(L21_SUMMARY)}</div>
+      <button class="btn-retro green" onclick="goLevel('2-2')">Далее: Уровень 2-2 →</button>
+    </div>
+  `;
+}
+
+function openPipe(id) {
+  state.l21ActivePipe = id;
+  SFX.playPipe();
+  renderStage();
+}
+function togglePipeSolution(idx) {
+  state.l21ShowSol[idx] = !state.l21ShowSol[idx];
+  if (state.l21ShowSol[idx]) {
+    state.l21Done[idx] = true;
+    SFX.playPowerUp();
+  }
+  renderStage();
+}
+function toggleRefusal(rIdx) {
+  state.l21RefusalOpen[rIdx] = !state.l21RefusalOpen[rIdx];
+  SFX.playCoin();
+  renderStage();
+}
+function revealAllRefusals() {
+  state.l21RefusalOpen = [true, true, true, true, true];
+  SFX.playPowerUp();
+  renderStage();
+}
+
+// ---------- 3.4 LEVEL 2-2 ----------
+function viewL22() {
+  const unplacedIds = state.l22Order.filter(id => !state.l22Placed[id]);
+  const totalPlaced = Object.keys(state.l22Placed).length;
+  const correctCount = L22_CARDS.filter(c => state.l22Placed[c.id] === c.zone).length;
+
+  function renderZoneCards(zoneKey) {
+    const cards = L22_CARDS.filter(c => state.l22Placed[c.id] === zoneKey);
+    if (!cards.length) return '<div style="font-size:14px;opacity:0.65;font-style:italic;">Перетащите карточку сюда или нажмите кнопку зоны на карточке</div>';
+    return cards.map(c => {
+      const ok = c.zone === zoneKey;
+      return `
+        <div class="radar-card ${ok ? 'placed-ok' : 'placed-bad'}" draggable="true" ondragstart="onDragCard(event, ${c.id})">
+          <div>${ok ? '✅' : '⚠️'} ${esc(c.text)}</div>
+          <div class="radar-card-btns">
+            <button class="zone-mini-btn" title="Зелёный гриб" onclick="placeRadar(${c.id}, 'green')">🟢</button>
+            <button class="zone-mini-btn" title="Жёлтый блок" onclick="placeRadar(${c.id}, 'yellow')">🟡</button>
+            <button class="zone-mini-btn" title="Красный сигнал" onclick="placeRadar(${c.id}, 'red')">🔴</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  return `
+    ${levelHeaderHTML('УРОВЕНЬ 2-2', '«Радар настроения»', '6 минут')}
+
+    <div class="card-dark" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:260px;">${esc(L22_INTRO)}</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="level-badge" style="margin:0;">ВЕРНО: ${correctCount} / 9</span>
+        <button class="btn-retro ghost" style="padding:6px 12px;font-size:13px;" onclick="resetRadar()">🔀 Перемешать</button>
+        <button class="btn-retro green" style="padding:6px 12px;font-size:13px;" onclick="solveRadar()">✓ Показать верное распределение</button>
+      </div>
+    </div>
+
+    <div class="radar-zones">
+      <div class="radar-zone green" ondragover="onDragOverZone(event)" ondragleave="onDragLeaveZone(event)" ondrop="onDropZone(event, 'green')">
+        <div class="radar-zone-title">🟢 Зелёный гриб</div>
+        <div class="radar-zone-sub">Что может быть частью обычного поведения</div>
+        ${renderZoneCards('green')}
+      </div>
+      <div class="radar-zone yellow" ondragover="onDragOverZone(event)" ondragleave="onDragLeaveZone(event)" ondrop="onDropZone(event, 'yellow')">
+        <div class="radar-zone-title">🟡 Жёлтый блок</div>
+        <div class="radar-zone-sub">Когда стоит спокойно поговорить</div>
+        ${renderZoneCards('yellow')}
+      </div>
+      <div class="radar-zone red" ondragover="onDragOverZone(event)" ondragleave="onDragLeaveZone(event)" ondrop="onDropZone(event, 'red')">
+        <div class="radar-zone-title">🔴 Красный сигнал</div>
+        <div class="radar-zone-sub">Когда не следует откладывать обращение за помощью</div>
+        ${renderZoneCards('red')}
+      </div>
+    </div>
+
+    ${unplacedIds.length ? `
+      <div class="card-dark">
+        <div class="pixel-font" style="font-size:14px;color:#FDE047;margin-bottom:8px;">КАРТОЧКИ ДЛЯ СОРТИРОВКИ (ОСТАЛОСЬ: ${unplacedIds.length})</div>
+        <div class="radar-pool">
+          ${unplacedIds.map(id => {
+            const c = L22_CARDS.find(x => x.id === id);
+            return `
+              <div class="radar-card" draggable="true" ondragstart="onDragCard(event, ${c.id})">
+                <div>${esc(c.text)}</div>
+                <div class="radar-card-btns">
+                  <button class="zone-mini-btn" title="Зелёный гриб" onclick="placeRadar(${c.id}, 'green')">🟢</button>
+                  <button class="zone-mini-btn" title="Жёлтый блок" onclick="placeRadar(${c.id}, 'yellow')">🟡</button>
+                  <button class="zone-mini-btn" title="Красный сигнал" onclick="placeRadar(${c.id}, 'red')">🔴</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="card-danger">
+      <div class="pixel-font" style="font-size:16px;color:#991B1B;margin-bottom:6px;">🚨 ЭКСТРЕННАЯ ПАМЯТКА И ОПОРНАЯ ФРАЗА</div>
+      <p style="margin:0 0 6px;"><strong>Порядок действий:</strong> спокойно и прямо спросить, что происходит, выслушать без упрёков и обесценивания. При признаках самоповреждения или угрозе жизни не оставлять подростка одного и немедленно обращаться за помощью.</p>
+      <p style="margin:0 0 6px;"><strong>Экстренные номера:</strong> при непосредственной угрозе звонить <strong>112</strong> (экстренная помощь) или <strong>103</strong> (скорая помощь). Телефон доверия: <strong>111</strong>. Если непосредственной угрозы нет, но выраженные изменения сохраняются, обратиться к педагогу-психологу или врачу.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;">
+        <div style="background:#FFFFFF;border-left:5px solid #DC2626;padding:8px 12px;border-radius:6px;flex:1;">
+          <strong>Опорная фраза поддержки:</strong> «Я вижу, что тебе сейчас трудно. Расскажи, что происходит. Я рядом, и мы вместе обратимся за помощью».
+        </div>
+        <button class="btn-retro green" onclick="goLevel('3-1')">Далее: Уровень 3-1 →</button>
+      </div>
+    </div>
+  `;
+}
+
+let draggedCardId = null;
+function onDragCard(e, id) {
+  draggedCardId = id;
+  if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(id));
+}
+function onDragOverZone(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+function onDragLeaveZone(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+function onDropZone(e, zoneKey) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const id = draggedCardId || Number(e.dataTransfer && e.dataTransfer.getData('text/plain'));
+  if (id) placeRadar(id, zoneKey);
+}
+function placeRadar(id, zoneKey) {
+  const card = L22_CARDS.find(c => c.id === id);
+  state.l22Placed[id] = zoneKey;
+  if (card && card.zone === zoneKey) SFX.playPowerUp();
+  else SFX.playError();
+  renderStage();
+}
+function resetRadar() {
+  state.l22Placed = {};
+  shuffleL22();
+  SFX.playCoin();
+  renderStage();
+}
+function solveRadar() {
+  L22_CARDS.forEach(c => { state.l22Placed[c.id] = c.zone; });
+  SFX.playPowerUp();
+  renderStage();
+}
+
+// ---------- 3.5 LEVEL 3-1 ----------
+function viewL31() {
+  return `
+    ${levelHeaderHTML('УРОВЕНЬ 3-1', '«Апгрейд фраз и диалог-батл»', '9 минут')}
+
+    <div class="tabs-row">
+      <button class="tab-btn${state.l31Tab === 'A' ? ' active' : ''}" onclick="state.l31Tab='A'; renderStage();">⭐ Вкладка А: Апгрейд фраз (3–4 мин)</button>
+      <button class="tab-btn${state.l31Tab === 'B' ? ' active' : ''}" onclick="state.l31Tab='B'; renderStage();">🎭 Вкладка Б: Диалог-батл (5 мин)</button>
+    </div>
+
+    ${state.l31Tab === 'A' ? `
+      <div class="card-dark" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><strong>Вкладка А. «Апгрейд фраз: Как начать разговор»:</strong> команды сначала предлагают свой вариант мягкой формулировки, затем нажмите на карточку, чтобы открыть конструктивную фразу.</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-retro green" style="padding:6px 12px;font-size:13px;" onclick="state.l31Upgraded=Array(6).fill(true); SFX.playPowerUp(); renderStage();">Открыть все</button>
+          <button class="btn-retro ghost" style="padding:6px 12px;font-size:13px;" onclick="state.l31Upgraded=Array(6).fill(false); renderStage();">Скрыть все</button>
+        </div>
+      </div>
+
+      <div class="upgrade-list">
+        ${L31_PAIRS.map((p, idx) => `
+          <div class="upgrade-card${state.l31Upgraded[idx] ? ' upgraded' : ''}" onclick="toggleUpgrade(${idx})">
+            <div class="pixel-font" style="font-size:13px;color:#64748B;">ФРАЗА ${idx + 1} · РЕПЛИКА, КОТОРАЯ МОЖЕТ ВЫЗВАТЬ ЗАЩИТНУЮ РЕАКЦИЮ</div>
+            <div class="upgrade-bad">❌ ${esc(p.bad)}</div>
+            ${state.l31Upgraded[idx]
+              ? `<div class="upgrade-good">✅ ${esc(p.good)}</div>`
+              : `<div class="upgrade-locked">⬆ НАЖМИТЕ ДЛЯ АПГРЕЙДА ФРАЗЫ</div>`
+            }
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn-retro blue" onclick="state.l31Tab='B'; renderStage();">Перейти к Вкладке Б: Диалог-батл →</button>
+      </div>
+    ` : `
+      <div class="card-dark">
+        <strong>Вкладка Б. «Диалог-батл: Ролевая игра „Разговор о семейных правилах“»:</strong> Родители работают в парах (или внутри команд). Один участник говорит от лица подростка, другой — от лица родителя. Задача взрослого: выслушать, назвать условие безопасности и добиться конкретной договорённости. Через 2 минуты участники меняются ролями. Последнюю минуту отведите на обсуждение.
+      </div>
+
+      <div class="roleplay-timer-box">
+        <div>
+          <div class="rp-phases">
+            ${state.rpPhases.map((ph, idx) => `
+              <span id="rpPhase${idx}" class="rp-phase${idx === state.rpPhaseIdx ? ' active' : idx < state.rpPhaseIdx ? ' done' : ''}">${esc(ph.label)} · ${fmtTime(ph.sec)}</span>
+            `).join('')}
+          </div>
+          <div id="rpBanner" style="margin-top:6px;font-size:16px;color:#E0F2FE;font-weight:700;">${esc(state.rpBanner)}</div>
+        </div>
+        <div class="rp-clock" id="rpClock">${fmtTime(state.rpLeft)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-retro green" style="padding:8px 14px;font-size:14px;" onclick="${state.rpRunning ? 'stopRpTimer(); renderStage();' : 'startRpTimer();'}">
+            ${state.rpRunning ? '⏸ Пауза' : '▶ Старт 2+2+1'}
+          </button>
+          <button class="btn-retro blue" style="padding:8px 12px;font-size:14px;" onclick="nextRpPhase()">⏭ След. этап</button>
+          <button class="btn-retro ghost" style="padding:8px 12px;font-size:14px;" onclick="resetRpTimer()">↺ Сброс</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="pixel-font" style="font-size:16px;color:#FDE047;">4 КАРТОЧКИ ДЛЯ РОЛЕВОЙ ИГРЫ</div>
+        <button class="btn-retro" style="padding:8px 14px;font-size:14px;" onclick="pickRandomRoleplay()">🎲 Выбрать случайную карточку</button>
+      </div>
+
+      <div class="roleplay-cards-grid">
+        ${L31_ROLEPLAY_CARDS.map((txt, idx) => `
+          <div class="roleplay-card${state.l31HighlightedCard === idx ? ' highlighted' : ''}" onclick="state.l31HighlightedCard=${idx}; SFX.playCoin(); renderStage();">
+            <div class="pixel-font" style="font-size:14px;color:#1E3A7A;margin-bottom:6px;">КАРТОЧКА ${idx + 1}</div>
+            <div>${esc(txt)}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card-gold" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div><strong>Вопросы после игры:</strong> Какие слова взрослого помогали продолжить разговор? Какие вызывали протест? Удалось ли договориться о конкретном действии?</div>
+        <button class="btn-retro green" onclick="goLevel('boss')">Далее: Финальный замок (Босс) →</button>
+      </div>
+    `}
+  `;
+}
+
+function toggleUpgrade(idx) {
+  state.l31Upgraded[idx] = !state.l31Upgraded[idx];
+  if (state.l31Upgraded[idx]) SFX.playPowerUp();
+  renderStage();
+}
+
+function pickRandomRoleplay() {
+  let next = Math.floor(Math.random() * 4);
+  if (next === state.l31HighlightedCard) next = (next + 1) % 4;
+  state.l31HighlightedCard = next;
+  SFX.playCoin();
+  renderStage();
+}
+
+// ---------- 3.6 BOSS: FAMILY CONTRACT ----------
+function viewBoss() {
+  const foundCount = state.bossFound.filter(Boolean).length;
+  return `
+    ${levelHeaderHTML('ФИНАЛЬНЫЙ ЗАМОК (БОСС)', '«Семейный договор на каникулы»', '7 минут')}
+
+    <div class="card-dark">${esc(BOSS_INTRO)}</div>
+
+    <div class="boss-layout">
+      <div class="castle-box">
+        ${castleSVG(foundCount)}
+        <div class="pixel-font" style="font-size:18px;color:#FDE047;margin-top:6px;">КЛЮЧИ: ${foundCount} / 8</div>
+        <div style="font-size:14px;color:#CBD5E1;margin-top:4px;">
+          ${foundCount === 8 ? '🏰 Замок открыт! Семейный договор готов!' : 'Отмечайте найденные ключи, чтобы поднять флаг на замке.'}
+        </div>
+      </div>
+
+      <div class="keys-grid">
+        ${BOSS_KEYS.map((txt, idx) => `
+          <div class="key-card${state.bossFound[idx] ? ' found' : ''}">
+            <div class="key-text"><strong>🔑 ${idx + 1}.</strong> ${esc(txt)}</div>
+            <div class="key-controls">
+              <input class="key-input" type="text" placeholder="Запишите пример договорённости..."
+                value="${esc(state.bossInputs[idx])}" oninput="state.bossInputs[${idx}] = this.value" />
+              <label class="key-check-label">
+                <input type="checkbox" ${state.bossFound[idx] ? 'checked' : ''} onchange="toggleBossKey(${idx}, this.checked)" />
+                Ключ найден
+              </label>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card-gold">
+      <div class="pixel-font" style="font-size:17px;color:#92400E;margin-bottom:6px;">⭐ ЗОЛОТОЙ БЛОК «ЧИТ-КОД: ПОЗВОНИ, Я ЗАБЕРУ»</div>
+      <p style="margin:0 0 8px;"><strong>Пример обращения к подростку:</strong> «Если тебе станет небезопасно или ты захочешь уйти, позвони мне в любое время. Сначала я помогу тебе оказаться в безопасном месте. О том, что произошло, поговорим позже, когда сможем спокойно обсудить ситуацию».</p>
+      <p style="margin:0;"><strong>Условная фраза:</strong> «Если подростку трудно говорить при других, согласуйте условную фразу. Например, сообщение „Купи хлеб“ может означать просьбу перезвонить и помочь уйти. Забрав ребёнка, не начинайте разговор с упрёков. При необходимости обсудите произошедшее на следующий день».</p>
+    </div>
+
+    <div class="card-light">
+      <div class="pixel-font" style="font-size:16px;color:#1E3A7A;margin-bottom:6px;">💾 БЛОК «СОХРАНЕНИЕ ИГРЫ» — 3 ИТОГОВЫЕ ФРАЗЫ ДОМОЙ (УПРАЖНЕНИЕ «БОЛЬШЕ САМОСТОЯТЕЛЬНОСТИ И ПОНЯТНОЕ ПРАВИЛО»)</div>
+      <p style="margin:0 0 10px;color:#334155;">Инструкция: предложите родителям письменно продолжить три фразы. Лист можно взять домой и обсудить ответы с подростком.</p>
+      <ol style="margin:0 0 12px;padding-left:24px;display:flex;flex-direction:column;gap:6px;font-weight:700;">
+        ${BOSS_HOME_PHRASES.map(ph => `<li>${esc(ph)}</li>`).join('')}
+      </ol>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button class="btn-retro ghost" style="padding:7px 14px;font-size:14px;" onclick="state.bossShowConclusion = !state.bossShowConclusion; renderStage();">
+          ${state.bossShowConclusion ? '▲ Скрыть слова заключения' : '📋 Слова заключения ведущего'}
+        </button>
+        <button class="btn-retro green" onclick="goLevel('bonus')">Далее: Бонус-уровень (Рефлексия) →</button>
+      </div>
+      ${state.bossShowConclusion ? `
+        <div style="margin-top:10px;background:#EFF6FF;border-left:5px solid #2563EB;padding:12px 14px;border-radius:6px;">
+          ${esc(BOSS_CONCLUSION)}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function toggleBossKey(idx, checked) {
+  state.bossFound[idx] = checked;
+  const count = state.bossFound.filter(Boolean).length;
+  if (count === 8 && checked) SFX.playFireworks();
+  else if (checked) SFX.playCoin();
+  renderStage();
+}
+
+// ---------- 3.7 BONUS: REFLECTION + PODIUM + FIREWORKS ----------
+function viewBonus() {
+  const isForest = state.bonusMode === 'forest';
+  const activeTeams = state.teams.slice(0, state.teamCount);
+
+  return `
+    ${levelHeaderHTML('БОНУС-УРОВЕНЬ', 'Рефлексия «С чего я начну»', '6 минут')}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="tabs-row">
+        <button class="tab-btn${isForest ? ' active' : ''}" onclick="state.bonusMode='forest'; renderStage();">🎄 Режим 1: Вырасти зимний лес</button>
+        <button class="tab-btn${!isForest ? ' active' : ''}" onclick="state.bonusMode='samovar'; renderStage();">🫖 Режим 2: Самовар желаний</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-retro red" onclick="launchFireworks()">🎆 Финальный салют</button>
+        ${state.fireworksActive ? '<button class="btn-retro ghost" onclick="stopFireworks(); renderStage();">Остановить салют</button>' : ''}
+      </div>
+    </div>
+
+    <div class="card-light">
+      <div style="font-weight:700;margin-bottom:6px;">Продолжите фразу «Сегодня вечером я…» (выберите быстрый пример или введите свой вариант):</div>
+      <div class="quick-chips">
+        ${BONUS_QUICK_EXAMPLES.map((ex, idx) => `
+          <button class="quick-chip" onclick="useQuickBonus(${idx})">«Сегодня вечером я ${esc(ex)}»</button>
+        `).join('')}
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+        ${isForest ? `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-retro ${state.bonusSymbol === 'tree' ? 'green' : 'ghost'}" style="padding:7px 11px;font-size:13px;" onclick="state.bonusSymbol='tree'; renderStage();">🎄 Нарядная ёлка (чёткий план)</button>
+            <button class="btn-retro ${state.bonusSymbol === 'sapling' ? 'green' : 'ghost'}" style="padding:7px 11px;font-size:13px;" onclick="state.bonusSymbol='sapling'; renderStage();">🌲 Росточек (начну с 1 шага)</button>
+            <button class="btn-retro ${state.bonusSymbol === 'fire' ? '' : 'ghost'}" style="padding:7px 11px;font-size:13px;" onclick="state.bonusSymbol='fire'; renderStage();">🔥 Костёр (тепло и доверие)</button>
+          </div>
+        ` : ''}
+        <input id="bonusInput" class="key-input" style="min-width:260px;" type="text"
+          placeholder="Сегодня вечером я..." value="${esc(state.bonusDraft)}"
+          oninput="state.bonusDraft = this.value"
+          onkeydown="if(event.key==='Enter') addBonusEntry();" />
+        <button class="btn-retro green" style="padding:8px 16px;font-size:14px;" onclick="addBonusEntry()">+ Добавить</button>
+        <button class="btn-retro ghost" style="padding:8px 12px;font-size:13px;" onclick="clearBonusScene()">Очистить</button>
+      </div>
+    </div>
+
+    <div class="bonus-scene${isForest ? '' : ' samovar-bg'}">
+      ${isForest ? `
+        <div style="font-family:var(--font-pixel);font-size:14px;color:#FEF08A;text-align:center;">
+          🎄 Большая нарядная ёлка — «Уверен(а), есть чёткий план действий» · 🌲 Ёлочка-росточек — «Есть над чем подумать, начну с одного шага» · 🔥 Тёплый костёр — «Хочу сохранить тепло, доверие и спокойный диалог»
+        </div>
+        <div class="forest-items">
+          ${state.forestItems.length ? state.forestItems.map(item => `
+            <div class="forest-item">
+              ${item.symbol === 'tree' ? treeBigSVG() : item.symbol === 'sapling' ? saplingSVG() : campfireSVG()}
+              <div class="forest-caption">${esc(item.text)}</div>
+            </div>
+          `).join('') : '<div style="color:#E2E8F0;font-size:18px;margin-top:40px;">Добавьте первые ёлочки и костры родителей на зимнюю поляну!</div>'}
+        </div>
+      ` : `
+        <div class="samovar-stage">
+          <div class="steam-clouds">
+            ${state.samovarItems.length ? state.samovarItems.map(txt => `
+              <div class="steam-cloud">☁️ ${esc(txt)}</div>
+            `).join('') : '<div style="color:#FEF08A;font-size:18px;">Добавляйте ответы родителей — над самоваром поднимутся тёплые облачка пара!</div>'}
+          </div>
+          <div>${samovarSVG()}</div>
+        </div>
+      `}
+    </div>
+
+    <div class="card-dark">
+      <div class="pixel-font" style="font-size:17px;color:#FDE047;margin-bottom:10px;text-align:center;">🏆 ПОДИУМ КОМАНД — ЗДЕСЬ НЕТ ПРОИГРАВШИХ!</div>
+      <div class="podium-grid">
+        ${activeTeams.map((t, i) => `
+          <div class="podium-card">
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+              ${hatSVG(TEAM_COLORS[i].main, TEAM_COLORS[i].dark, 32)}
+              <strong style="font-size:18px;">${esc(t.name)}</strong>
+            </div>
+            <div class="podium-title">⭐ ${esc(TEAM_COLORS[i].title)}</div>
+            <div style="margin-top:8px;font-family:var(--font-pixel);font-size:18px;color:#FEF08A;">
+              ❤️ ${t.hearts} &nbsp;·&nbsp; ❄️ ${t.snow}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="emergency-strip">
+      <span>📞 ПАМЯТКА ЭКСТРЕННЫХ НОМЕРОВ:</span>
+      <span><span class="em-num">112</span> Экстренная помощь</span>
+      <span><span class="em-num">103</span> Скорая помощь</span>
+      <span><span class="em-num">102</span> Полиция</span>
+      <span><span class="em-num">111</span> Телефон доверия</span>
+    </div>
+
+    ${renderAuthorFooter(true)}
+  `;
+}
+
+function useQuickBonus(idx) {
+  state.bonusDraft = 'Сегодня вечером я ' + BONUS_QUICK_EXAMPLES[idx];
+  addBonusEntry();
+}
+
+function addBonusEntry() {
+  const raw = state.bonusDraft.trim();
+  const text = raw
+    ? (raw.toLowerCase().startsWith('сегодня') ? raw : 'Сегодня вечером я ' + raw)
+    : (state.bonusSymbol === 'tree'
+        ? 'Уверен(а), есть чёткий план действий'
+        : state.bonusSymbol === 'sapling'
+          ? 'Есть над чем подумать, начну с одного шага'
+          : 'Хочу сохранить тепло, доверие и спокойный диалог');
+
+  if (state.bonusMode === 'forest') {
+    state.forestItems.push({ symbol: state.bonusSymbol, text });
+  } else {
+    state.samovarItems.push(text);
+  }
+  state.bonusDraft = '';
+  SFX.playCoin();
+  renderStage();
+}
+
+function clearBonusScene() {
+  if (state.bonusMode === 'forest') state.forestItems = [];
+  else state.samovarItems = [];
+  renderStage();
+}
+
+// ==================== SNOW CANVAS ====================
+function initSnow() {
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+
+  const stars = Array.from({ length: 42 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h * 0.6,
+    s: Math.random() < 0.5 ? 2 : 3,
+    p: Math.random() * Math.PI * 2
+  }));
+  const flakes = Array.from({ length: 58 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    s: Math.random() < 0.65 ? 3 : 5,
+    vy: 0.4 + Math.random() * 0.9,
+    vx: (Math.random() - 0.5) * 0.35
+  }));
+
+  function loop(t) {
+    ctx.clearRect(0, 0, w, h);
+    for (const st of stars) {
+      const a = 0.25 + 0.55 * Math.abs(Math.sin(t * 0.0014 + st.p));
+      ctx.fillStyle = `rgba(254, 240, 138, ${a.toFixed(2)})`;
+      ctx.fillRect(Math.floor(st.x), Math.floor(st.y), st.s, st.s);
+    }
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
+    for (const f of flakes) {
+      f.y += f.vy;
+      f.x += f.vx;
+      if (f.y > h) { f.y = -6; f.x = Math.random() * w; }
+      if (f.x < 0) f.x = w;
+      if (f.x > w) f.x = 0;
+      ctx.fillRect(Math.floor(f.x), Math.floor(f.y), f.s, f.s);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ==================== FIREWORKS CANVAS ====================
+let fwParticles = [];
+let fwRaf = null;
+let fwBurstTimer = null;
+
+function spawnBurst(w, h) {
+  const cx = w * (0.18 + Math.random() * 0.64);
+  const cy = h * (0.14 + Math.random() * 0.42);
+  const palette = ['#FDE047', '#38BDF8', '#4ADE80', '#F472B6', '#FB923C', '#FFFFFF'];
+  const color = palette[Math.floor(Math.random() * palette.length)];
+  for (let i = 0; i < 34; i++) {
+    const ang = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.15;
+    const spd = 2.2 + Math.random() * 4.5;
+    fwParticles.push({
+      x: cx, y: cy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 1,
+      decay: 0.014 + Math.random() * 0.012,
+      color,
+      size: Math.random() < 0.5 ? 5 : 7
+    });
+  }
+}
+
+function launchFireworks() {
+  state.fireworksActive = true;
+  SFX.playFireworks();
+  renderStage();
+  const canvas = document.getElementById('fireworksCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  spawnBurst(canvas.width, canvas.height);
+  setTimeout(() => spawnBurst(canvas.width, canvas.height), 260);
+  if (fwBurstTimer) clearInterval(fwBurstTimer);
+  fwBurstTimer = setInterval(() => {
+    if (!state.fireworksActive) return;
+    spawnBurst(canvas.width, canvas.height);
+  }, 850);
+
+  if (!fwRaf) {
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      fwParticles = fwParticles.filter(p => p.life > 0);
+      for (const p of fwParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+      if (state.fireworksActive || fwParticles.length > 0) {
+        fwRaf = requestAnimationFrame(step);
+      } else {
+        fwRaf = null;
+      }
+    }
+    fwRaf = requestAnimationFrame(step);
+  }
+}
+
+function stopFireworks() {
+  state.fireworksActive = false;
+  if (fwBurstTimer) {
+    clearInterval(fwBurstTimer);
+    fwBurstTimer = null;
+  }
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  initSnow();
+  renderHUD();
+  renderHostDrawer();
+  renderStage();
+  updateTimerUI();
+});
+
+</script>
+</body>
+</html>
