@@ -1342,6 +1342,35 @@ html, body {
   }
 }
 
+
+/* ===== Mario world ===== */
+.mario-wrap { background: #0B1633; border: 4px solid #FBBF24; border-radius: 12px; padding: 8px; box-shadow: 0 8px 0 rgba(0,0,0,0.5); }
+.mario-wrap.mini { border-width: 3px; padding: 6px; }
+.mario-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 6px; outline: none; background: #1E3A8A; }
+.mario-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 6px 2px; }
+.mario-controls.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.team-ctrl { border: 2px solid #3B5FA6; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; background: rgba(15,31,71,0.8); }
+.team-ctrl.t0 { border-color: #F87171; }
+.team-ctrl.t1 { border-color: #4ADE80; }
+.mario-hint { font-size: 15px; color: #E0F2FE; font-weight: 600; flex: 1; }
+.mario-touch { display: flex; gap: 6px; }
+.touch-btn { font-family: var(--font-pixel); font-weight: 900; font-size: 15px; padding: 6px 12px; border-radius: 6px; border: 2px solid #93C5FD; background: #1E3A7A; color: #fff; cursor: pointer; touch-action: none; user-select: none; box-shadow: 0 3px 0 #09122B; }
+.touch-btn.jump { background: #16A34A; border-color: #86EFAC; }
+.touch-btn:active { transform: translateY(2px); }
+.mario-stations { display: flex; flex-wrap: wrap; gap: 5px; }
+.station-chip { font-size: 12.5px; font-weight: 700; padding: 3px 8px; border-radius: 5px; border: 2px solid #4A73C4; background: #172B5E; color: #E2E8F0; cursor: pointer; }
+.station-chip.done { border-color: #FBBF24; color: #FDE047; }
+.map-return-row { display: flex; justify-content: flex-end; }
+.opener-badge { font-weight: 800; font-size: 15px; padding: 5px 12px; border-radius: 20px; background: #142757; border: 2px solid #F87171; color: #fff; white-space: nowrap; }
+.opener-badge.t1 { border-color: #4ADE80; }
+@media (max-width: 1366px) { .mario-hint { font-size: 13.5px; } .team-ctrl { padding: 6px 8px; } }
+@media (max-width: 960px) { .mario-controls.split { grid-template-columns: 1fr; } }
+
+.mario-wrap.map { display: flex; flex-direction: column; align-items: center; }
+#mapCanvas { width: 100%; max-width: 100%; height: auto; }
+.mario-wrap.map { max-width: min(100%, calc((100vh - 335px) * 2.4)); margin: 0 auto; }
+.mario-wrap.map .mario-controls { width: 100%; }
+.mario-controls.split .mario-stations { display: none; }
 </style>
 </head>
 <body>
@@ -1368,7 +1397,7 @@ html, body {
     </div>
 
     <div class="hud-utils">
-      <button class="util-btn" id="hintBtn" onclick="toggleHostDrawer()" title="Подсказка ведущего">📋 Подсказка</button>
+      <button class="util-btn" id="hintBtn" onclick="toggleHostDrawer()" title="Подсказка">📋 Подсказка</button>
       <button class="util-btn" id="teamsToggleBtn" onclick="toggleTeamsBar()" title="Показать/скрыть панель команд">👥 Команды</button>
       <button class="util-btn" id="soundBtn" onclick="toggleSound()" title="Звук ВКЛ/ВЫКЛ">🔊 Звук</button>
       <button class="util-btn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
@@ -1377,9 +1406,9 @@ html, body {
 
   <section class="team-bar" id="teamBar" aria-label="Панель команд"></section>
 
-  <aside class="host-drawer" id="hostDrawer" aria-label="Подсказка ведущего">
+  <aside class="host-drawer" id="hostDrawer" aria-label="Подсказка">
     <div class="host-drawer-header">
-      <div class="host-drawer-title" id="hostDrawerTitle">📋 Подсказка ведущего</div>
+      <div class="host-drawer-title" id="hostDrawerTitle">📋 Подсказка</div>
       <button class="t-mini-btn" onclick="toggleHostDrawer()">✕</button>
     </div>
     <div class="host-drawer-body" id="hostDrawerBody"></div>
@@ -1570,6 +1599,7 @@ function samovarSVG() {
 // ==================== VERBATIM OFFICIAL CONTENT ====================
 const LEVELS = [
   { id: 'start', label: 'Старт', title: 'Стартовый экран', mins: '' },
+  { id: 'map', label: '🗺 Карта', title: 'Игровая карта мира', mins: '' },
   { id: '1-1', label: '1-1', title: '«Назад в 90-е: Наши 14 лет»', mins: '8 мин' },
   { id: '1-2', label: '1-2', title: '«Кирпичная стена, пропасть или мост?»', mins: '10 мин' },
   { id: '2-1', label: '2-1', title: '«4 зимние ловушки»', mins: '14 мин' },
@@ -1580,13 +1610,16 @@ const LEVELS = [
 ];
 
 const HOST_HINTS = {
+  'map': [
+    'Игровая карта мира: у каждой команды своя дорожка. Команда 1 (красная шапка): A / D — бежать, W — прыжок. Команда 2 (зелёная шапка): ← / → — бежать, ↑ — прыжок. Можно просто нажать на блок, трубу, звезду, замок или ёлку на дорожке своей команды — герой сам добежит, подпрыгнет и откроет уровень. После уровня нажмите «🗺 Вернуться на карту мира».'
+  ],
   'start': [
     '«Добрый вечер, уважаемые родители! Представьте обычный вечер: подросток собирается к друзьям. На вопросы „Куда ты идёшь?“ и „Когда вернёшься?“ он отвечает: „Да рядом, пока не знаю“. Взрослому важно понимать, где находится ребёнок и как с ним связаться. Подростку важно, чтобы с ним считались и доверяли ему.»',
     '«На каникулах у подростка меняется привычный распорядок: становится больше встреч, переписок и самостоятельных решений. У родителей появляются вопросы: с кем он будет, когда вернётся, что делать, если договорённость нарушена или если он не решается рассказать о трудностях. Сегодня обсудим, как дать подростку больше самостоятельности, сохранив правила безопасности, и как разговаривать с ним, чтобы в сложной ситуации он мог обратиться к вам.»'
   ],
   '1-1': [
     'Инструкция: Предложите родителям вспомнить себя в 13–14 лет. Ответы можно обдумать про себя или обсудить за столом; делиться личными историями необязательно.',
-    'Итог ведущего: «В подростковом возрасте многие проверяют, насколько самостоятельно могут решать и действовать. Вспомните, какие слова взрослых помогали вам, а какие заставляли замолчать. Эта разница важна и сегодня: нам нужно оставаться взрослыми, к которым подросток сможет обратиться, даже если он ошибся.»'
+    'Итог: «В подростковом возрасте многие проверяют, насколько самостоятельно могут решать и действовать. Вспомните, какие слова взрослых помогали вам, а какие заставляли замолчать. Эта разница важна и сегодня: нам нужно оставаться взрослыми, к которым подросток сможет обратиться, даже если он ошибся.»'
   ],
   '1-2': [
     '«Стремление к самостоятельности естественно для подростка. Подросток учится принимать решения и учитывать их последствия. Иногда в спокойной обстановке он хорошо понимает правило, но в компании ему труднее придерживаться своего решения: он может бояться насмешек или не успеть оценить опасность. Поэтому полезно заранее обсудить не только само правило, но и то, как поступить, если друзья предлагают его нарушить».',
@@ -1686,7 +1719,7 @@ const L21_PIPES = [
     caseText: 'Четырнадцатилетняя Алина пришла к подруге на новогоднюю встречу. Взрослых дома не оказалось. Позднее пришли старшие ребята, которые принесли алкоголь и электронные сигареты. Алина не хотела пить, но боялась насмешек. Позвонить домой она тоже не решилась: ожидала, что её будут ругать.',
     questions: 'Что помешало Алине позвонить? Что позволило бы ей уйти из компании? Какие сведения взрослому стоит выяснить, прежде чем согласиться на встречу?',
     solutionBlocks: [
-      { label: 'Рекомендации психолога:', text: 'Заранее уточнить адрес, наличие взрослых и их контактный телефон; договориться о времени, связи и о том, кто заберёт подростка. Вместе потренировать короткий отказ.' },
+      { label: 'Решение и совет:', text: 'Заранее уточнить адрес, наличие взрослых и их контактный телефон; договориться о времени, связи и о том, кто заберёт подростка. Вместе потренировать короткий отказ.' },
       { label: 'Условная фраза:', text: 'Согласуйте условное сообщение, например «Купи хлеб» — оно означает «Мне нужно уйти, помоги мне».' },
       { label: 'Главное правило:', text: 'После такого сигнала важно сначала помочь подростку уйти (забрать его), а разговор о случившемся отложить — сначала безопасность, разговор потом, без упрёков.' }
     ]
@@ -1876,6 +1909,9 @@ const SFX = {
     this.tone(987.77, 0, 0.07, 'square', 0.075);      // B5
     this.tone(1318.51, 0.075, 0.22, 'square', 0.075); // E6
   },
+  playJump() {
+    this.tone(330, 0, 0.14, 'square', 0.06, 880);
+  },
   playPipe() {
     for (let i = 0; i < 3; i++) {
       this.tone(420, i * 0.11, 0.095, 'square', 0.065, 110);
@@ -1906,7 +1942,7 @@ const SFX = {
 const state = {
   level: 'start',
   visited: new Set(['start']),
-  teamCount: 4,
+  teamCount: 2,
   teamsCollapsed: false,
   hostHintOpen: false,
   startIntroOpen: false,
@@ -2156,7 +2192,7 @@ function renderHostDrawer() {
   const drawer = document.getElementById('hostDrawer');
   drawer.classList.toggle('open', state.hostHintOpen);
   const lv = LEVELS.find(l => l.id === state.level);
-  document.getElementById('hostDrawerTitle').textContent = '📋 Подсказка ведущего · ' + lv.label;
+  document.getElementById('hostDrawerTitle').textContent = '📋 Подсказка · ' + lv.label;
   const paragraphs = HOST_HINTS[state.level] || [];
   document.getElementById('hostDrawerBody').innerHTML = paragraphs.map(p => '<p>' + esc(p) + '</p>').join('');
 }
@@ -2192,7 +2228,6 @@ function renderAuthorFooter(compact = false) {
   return `
     <div class="author-footer" style="${compact ? 'padding:10px 14px;' : ''}">
       <div class="author-info">
-        <div class="author-name">Автор: Сагидуллина Надежда Юрьевна</div>
         <div class="author-cta">Для приобретения или создания подобных игр обращайтесь:</div>
       </div>
       <div class="author-contacts">
@@ -2214,6 +2249,7 @@ function renderStage() {
   const stage = document.getElementById('stage');
   switch (state.level) {
     case 'start': stage.innerHTML = viewStart(); break;
+    case 'map': stage.innerHTML = viewMap(); break;
     case '1-1': stage.innerHTML = viewL11(); break;
     case '1-2': stage.innerHTML = viewL12(); break;
     case '2-1': stage.innerHTML = viewL21(); break;
@@ -2275,7 +2311,7 @@ function viewStart() {
       <div class="card-dark" style="display:flex;flex-direction:column;gap:12px;">
         <button class="btn-retro green btn-start-big" onclick="startMission()">▶ START / НАЧАТЬ МИССИЮ</button>
         <button class="btn-retro ghost" style="justify-content:center;" onclick="state.startIntroOpen = !state.startIntroOpen; renderStage();">
-          ${state.startIntroOpen ? '▲ Скрыть вводные слова ведущего' : '📋 Вводная подсказка ведущего (слова психолога)'}
+          ${state.startIntroOpen ? '▲ Скрыть вводную' : '📋 Вводная'}
         </button>
         ${state.startIntroOpen ? `
           <div class="card-light" style="font-size:16px;padding:14px 16px;">
@@ -2299,7 +2335,7 @@ function setTeamCount(n) {
 
 function startMission() {
   SFX.playStart();
-  goLevel('1-1');
+  goLevel('map');
 }
 
 // ---------- 3.1 LEVEL 1-1 ----------
@@ -2321,10 +2357,10 @@ function viewL11() {
     ${levelHeaderHTML('УРОВЕНЬ 1-1', '«Назад в 90-е: Наши 14 лет»', '8 минут')}
 
     <div class="card-dark">
-      <strong>Инструкция ведущего:</strong> Предложите родителям вспомнить себя в 13–14 лет. Ответы можно обдумать про себя или обсудить за столом; делиться личными историями необязательно.
+      Предложите родителям вспомнить себя в 13–14 лет. Ответы можно обдумать про себя или обсудить за столом; делиться личными историями необязательно.
     </div>
 
-    <div class="qblocks-grid">${blocks}</div>
+    ${miniStageHTML('l11')}
 
     <div class="card-light question-spotlight">
       ${activeQ ? `
@@ -2339,14 +2375,14 @@ function viewL11() {
 
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
       <button class="btn-retro" onclick="toggleL11Summary()">
-        ${state.l11ShowSummary ? '▲ Скрыть итог ведущего' : '⭐ Открыть итог ведущего'}
+        ${state.l11ShowSummary ? '▲ Скрыть итог' : '⭐ Итог'}
       </button>
       <button class="btn-retro green" onclick="goLevel('1-2')">Далее: Уровень 1-2 →</button>
     </div>
 
     ${state.l11ShowSummary ? `
       <div class="card-gold">
-        <div class="pixel-font" style="font-size:15px;color:#92400E;margin-bottom:6px;">ИТОГ ВЕДУЩЕГО (СЛОВА ПЕДАГОГА-ПСИХОЛОГА)</div>
+        <div class="pixel-font" style="font-size:15px;color:#92400E;margin-bottom:6px;">ИТОГ</div>
         <div>${esc(L11_SUMMARY)}</div>
       </div>
     ` : ''}
@@ -2445,7 +2481,7 @@ function viewL12() {
 
       ${userAns ? `
         <div class="feedback-box${isRight ? '' : ' wrong-fb'}">
-          <strong>${isRight ? '✅ Верно!' : '💡 Разбор психолога:'}</strong> ${esc(card.explanation)}
+          <strong>${isRight ? '✅ Верно!' : '💡 Пояснение:'}</strong> ${esc(card.explanation)}
         </div>
       ` : ''}
     </div>
@@ -2479,20 +2515,7 @@ function viewL21() {
       <strong>Задача каждой команды:</strong> назвать главный риск и одно действие, о котором можно договориться заранее. Нажмите на зелёную трубу, чтобы открыть кейс и запустить таймер на 2 минуты.
     </div>
 
-    <div class="pipes-grid">
-      ${L21_PIPES.map((pipe, idx) => {
-        const active = state.l21ActivePipe === pipe.id ? ' active' : '';
-        const done = state.l21Done[idx];
-        return `
-          <div class="pipe-card${active}${done ? ' done' : ''}" onclick="openPipe(${pipe.id})">
-            ${pipeSVG(pipe.id, done)}
-            <div class="pipe-title">ТРУБА ${pipe.id}</div>
-            <div class="pipe-sub">${esc(pipe.shortTitle)}</div>
-            ${done ? '<span class="pipe-done-badge">✓ ПРОЙДЕНО</span>' : ''}
-          </div>
-        `;
-      }).join('')}
-    </div>
+    ${miniStageHTML('l21')}
 
     <div class="card-light">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
@@ -2500,7 +2523,7 @@ function viewL21() {
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-retro blue" style="padding:7px 14px;font-size:14px;" onclick="setGlobalTimer(120, true); SFX.playCoin();">⏱ Таймер 2 мин (обсуждение)</button>
           <button class="btn-retro" style="padding:7px 14px;font-size:14px;" onclick="togglePipeSolution(${p.id - 1})">
-            ${solOpen ? '▲ Скрыть решение психолога' : '🔑 Открыть решение и рекомендации психолога'}
+            ${solOpen ? '▲ Скрыть решение' : '🔑 Открыть решение'}
           </button>
         </div>
       </div>
@@ -2845,7 +2868,7 @@ function viewBoss() {
       </ol>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
         <button class="btn-retro ghost" style="padding:7px 14px;font-size:14px;" onclick="state.bossShowConclusion = !state.bossShowConclusion; renderStage();">
-          ${state.bossShowConclusion ? '▲ Скрыть слова заключения' : '📋 Слова заключения ведущего'}
+          ${state.bossShowConclusion ? '▲ Скрыть вывод' : '📋 Вывод'}
         </button>
         <button class="btn-retro green" onclick="goLevel('bonus')">Далее: Бонус-уровень (Рефлексия) →</button>
       </div>
@@ -3116,6 +3139,856 @@ function stopFireworks() {
 }
 
 // ==================== INIT ====================
+
+// ==================== MARIO WORLD: PIXEL HEROES ENGINE ====================
+const HERO_PALS = [
+  { k:'#1B1020', R:'#E11D2E', W:'#FFFFFF', s:'#F6C28B', h:'#5A2E12', m:'#2B1408', y:'#FACC15', B:'#1D4ED8', G:'#15803D', C:'#FDE047' },
+  { k:'#1B1020', R:'#16A34A', W:'#FFFFFF', s:'#F6C28B', h:'#5A2E12', m:'#2B1408', y:'#FACC15', B:'#1D4ED8', G:'#14532D', C:'#FDE047' }
+];
+const HERO_BASE = [
+  '................',
+  '......WW........',
+  '.....WWWW.......',
+  '....RRRRRR......',
+  '...RRRRRRRR.....',
+  '..RRRRRRRRRR....',
+  '.WWWWWWWWWWWW...',
+  '....hhhhsss.....',
+  '...hsssssssk....',
+  '...hsssssssss...',
+  '....ssmmmmms....',
+  '.....sssss......',
+  '....yyyyyyyy....',
+  '.....yyyCCC.....',
+  '....RRRyyCC.....',
+  '...RRRRRRCC.....',
+  '..sRRRRRRRR.....',
+  '..sRyRRRRyR.....',
+  '...BBBBBBBB.....',
+  '...GGGGGGGG.....',
+  '...GGG..GGG.....',
+  '...GGG..GGG.....',
+  '..kkkk..kkkk....',
+  '................'
+];
+function heroFrame(kind, f) {
+  const rows = HERO_BASE.slice();
+  const put = (r, s) => { rows[r] = s; };
+  if (kind === 'run') {
+    if (f === 0) { put(16, '.sRRRRRRRRR.....'); put(17, '..RyRRRRyR......'); put(20, '..GGGG...GGG....'); put(21, '.GGG......GGG...'); put(22, 'kkkk......kkkk..'); }
+    else if (f === 1) { put(20, '....GGGGGG......'); put(21, '....GGG.GGG.....'); put(22, '...kkkk.kkkk....'); }
+    else { put(16, '.....RRRRRRRRRs.'); put(17, '......RyRRRRyRs.'); put(20, '....GGG...GGGG..'); put(21, '...GGG......GGG.'); put(22, '..kkkk......kkkk'); }
+  } else if (kind === 'jump') {
+    put(16, '.sRRRRRRRRRRRRs.'); put(17, '..RyRRRRyRRRRy..'); put(19, '..GGGGGGGGG.....'); put(20, '.GGGG....GGGG...'); put(21, 'kkkk......kkkk..'); put(22, '................');
+  } else if (kind === 'victory') {
+    put(13, '.s...yyyCCC..s..'); put(14, '.sRRRRRyyCC.Rs..'); put(15, '..RRRRRRRRRRR...'); put(16, '...RRRRRRRR.....');
+  }
+  return rows;
+}
+function drawSprite(ctx, rows, x, y, scale, flip, pal) {
+  x = Math.round(x); y = Math.round(y);
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === '.') continue;
+      const col = flip ? row.length - 1 - c : c;
+      ctx.fillStyle = pal[ch] || '#fff';
+      ctx.fillRect(x + col * scale, y + r * scale, scale, scale);
+    }
+  }
+}
+function drawHero(ctx, hero, scale, palIdx) {
+  let kind = 'idle', f = 0;
+  if (hero.victory) kind = 'victory';
+  else if (!hero.onGround && !hero.sliding) kind = 'jump';
+  else if (Math.abs(hero.vx) > 0.1 || hero.autoRun) { kind = 'run'; f = Math.floor(hero.animT / 6) % 3; }
+  const rows = heroFrame(kind, f);
+  const w = 16 * scale, h = 24 * scale;
+  ctx.save();
+  if (hero.sliding) ctx.globalAlpha = Math.max(0, 1 - hero.slideT / 24);
+  ctx.beginPath();
+  ctx.rect(0, 0, 4000, hero.clipBottom != null ? hero.clipBottom : 4000);
+  ctx.clip();
+  drawSprite(ctx, rows, hero.x - w / 2, hero.y - h + (hero.sliding ? hero.slideT * 1.6 : 0), scale, hero.dir < 0, HERO_PALS[palIdx || 0]);
+  ctx.restore();
+}
+
+function px(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+
+function drawTrackSky(ctx, W, H, ground, t, tint) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  if (tint) { g.addColorStop(0, '#172554'); g.addColorStop(0.6, '#2563EB'); g.addColorStop(1, '#7DD3FC'); }
+  else { g.addColorStop(0, '#1E3A8A'); g.addColorStop(0.6, '#3B82F6'); g.addColorStop(1, '#93C5FD'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let x = 0; x < W; x += 8) {
+    const yy = 26 + Math.sin(x * 0.012 + t * 0.0006 + (tint ? 2 : 0)) * 10;
+    ctx.fillStyle = 'rgba(110,231,183,0.15)'; ctx.fillRect(x, yy, 8, 34);
+    ctx.fillStyle = 'rgba(196,181,253,0.12)'; ctx.fillRect(x, yy + 16, 8, 30);
+  }
+  for (let i = 0; i < 34; i++) {
+    const sx = (i * 137 + (tint ? 61 : 0)) % W, sy = (i * 47) % Math.max(40, ground - 90);
+    const a = 0.35 + 0.5 * Math.abs(Math.sin(t * 0.002 + i));
+    ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')';
+    ctx.fillRect(sx, sy, 3, 3);
+  }
+}
+function drawCloud(ctx, x, y, s) {
+  px(ctx, x + 2*s, y, 8*s, 2*s, '#FFFFFF');
+  px(ctx, x, y + 2*s, 13*s, 3*s, '#FFFFFF');
+  px(ctx, x + 1*s, y + 5*s, 11*s, 1*s, '#DBEAFE');
+}
+function drawHill(ctx, cx, base, w, h, c) {
+  for (let i = 0; i < h; i += 4) {
+    const ww = w * (1 - i / h);
+    px(ctx, cx - ww / 2, base - i - 4, ww, 4, i > h * 0.62 ? '#FFFFFF' : c);
+  }
+}
+function drawPine(ctx, x, base, s) {
+  px(ctx, x - 2*s, base - 3*s, 4*s, 3*s, '#5B3416');
+  for (let i = 0; i < 3; i++) {
+    const w = (12 - i * 3) * s, top = base - (4 + i * 4) * s;
+    px(ctx, x - w / 2, top - 4*s, w, 4*s, i % 2 ? '#166534' : '#15803D');
+    px(ctx, x - w / 2 + s, top - 4*s, w - 2*s, s, '#F8FAFC');
+  }
+  px(ctx, x - s, base - 17*s, 2*s, 2*s, '#FDE047');
+  px(ctx, x - 3*s, base - 7*s, s, s, '#EF4444');
+  px(ctx, x + 2*s, base - 10*s, s, s, '#FBBF24');
+}
+function drawGroundStrip(ctx, W, ground, H) {
+  for (let x = 0; x < W; x += 32) {
+    for (let y = ground; y < H; y += 16) {
+      px(ctx, x, y, 32, 16, '#C2592B');
+      px(ctx, x, y, 32, 2, '#E8895A');
+      px(ctx, x, y + 14, 32, 2, '#7C2D12');
+      px(ctx, x, y, 2, 16, '#7C2D12');
+      px(ctx, x + 16, y + 2, 2, 12, '#7C2D12');
+    }
+  }
+  px(ctx, 0, ground - 6, W, 8, '#F8FAFC');
+  for (let x = 0; x < W; x += 24) px(ctx, x + 6, ground + 2, 12, 3, '#E2E8F0');
+}
+function drawQBlock(ctx, x, y, size, opened, bounce, t) {
+  const by = y - (bounce ? Math.sin(Math.min(1, bounce) * Math.PI) * 10 : 0);
+  const pulse = opened ? 0 : Math.floor(t / 250) % 2;
+  px(ctx, x - 3, by - 3, size + 6, size + 6, '#3B1D05');
+  px(ctx, x, by, size, size, opened ? '#9A5A2A' : (pulse ? '#FBBF24' : '#F59E0B'));
+  px(ctx, x, by, size, 4, opened ? '#B4743C' : '#FDE68A');
+  px(ctx, x, by + size - 4, size, 4, opened ? '#6B3A14' : '#B45309');
+  px(ctx, x + size - 4, by, 4, size, opened ? '#6B3A14' : '#B45309');
+  const riv = opened ? '#5C2E0E' : '#92400E';
+  [[4,4],[size-8,4],[4,size-8],[size-8,size-8]].forEach(p => px(ctx, x + p[0], by + p[1], 4, 4, riv));
+  ctx.save();
+  ctx.font = '900 ' + Math.round(size * 0.62) + 'px "Courier New", monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = opened ? '#FDE68A' : '#7C2D12';
+  ctx.fillText(opened ? '\u2713' : '?', x + size / 2 + 1, by + size / 2 + 3);
+  ctx.fillStyle = opened ? '#FDE68A' : '#FFFBEB';
+  ctx.fillText(opened ? '\u2713' : '?', x + size / 2 - 1, by + size / 2 + 1);
+  ctx.restore();
+}
+function drawBrick(ctx, x, y, size) {
+  px(ctx, x - 2, y - 2, size + 4, size + 4, '#3B1D05');
+  px(ctx, x, y, size, size, '#C2592B');
+  px(ctx, x, y, size, 3, '#E8895A');
+  px(ctx, x, y + size / 2 - 1, size, 2, '#7C2D12');
+  px(ctx, x + size / 2, y, 2, size / 2, '#7C2D12');
+  px(ctx, x + size / 4, y + size / 2, 2, size / 2, '#7C2D12');
+}
+function drawPipeObj(ctx, x, top, w, h, done) {
+  const cap = done ? '#16A34A' : '#22C55E', body = done ? '#15803D' : '#16A34A';
+  px(ctx, x - 3, top - 3, w + 6, 3, '#052E16');
+  px(ctx, x - 6, top, w + 12, 22, '#052E16');
+  px(ctx, x - 3, top, w + 6, 19, cap);
+  px(ctx, x + 2, top, 6, 19, '#86EFAC');
+  px(ctx, x + w - 4, top, 7, 19, '#14532D');
+  px(ctx, x, top + 19, w, h - 19, body);
+  px(ctx, x - 3, top + 19, 3, h - 19, '#052E16');
+  px(ctx, x + w, top + 19, 3, h - 19, '#052E16');
+  px(ctx, x + 5, top + 19, 6, h - 19, '#4ADE80');
+  px(ctx, x + w - 10, top + 19, 7, h - 19, '#14532D');
+  px(ctx, x - 3, top, 8, 4, '#F8FAFC');
+}
+function drawCastleObj(ctx, x, base, s, flagRatio) {
+  const W = 22 * s;
+  px(ctx, x, base - 16*s, W, 16*s, '#94A3B8');
+  px(ctx, x, base - 16*s, 2*s, 16*s, '#CBD5E1');
+  for (let i = 0; i < 4; i++) { px(ctx, x + i * 6*s, base - 19*s, 4*s, 3*s, '#94A3B8'); px(ctx, x + i * 6*s, base - 20*s, 4*s, 1.5*s, '#FFFFFF'); }
+  px(ctx, x + 6*s, base - 27*s, 10*s, 8*s, '#94A3B8');
+  px(ctx, x + 6*s, base - 29*s, 10*s, 2*s, '#FFFFFF');
+  px(ctx, x + 3*s, base - 12*s, 3*s, 4*s, '#FDE047');
+  px(ctx, x + 16*s, base - 12*s, 3*s, 4*s, '#FDE047');
+  px(ctx, x + 10*s, base - 24*s, 2.5*s, 3*s, '#FDE047');
+  px(ctx, x + 8*s, base - 8*s, 6*s, 8*s, '#1E293B');
+  px(ctx, x + 9*s, base - 9*s, 4*s, 1*s, '#1E293B');
+  const fx = x + W + 3*s;
+  px(ctx, fx, base - 34*s, s, 34*s, '#E2E8F0');
+  px(ctx, fx - s, base - 35*s, 3*s, 2*s, '#FBBF24');
+  const fy = base - 6*s - flagRatio * 26*s;
+  px(ctx, fx + s, fy, 9*s, 6*s, '#00AFCA');
+  px(ctx, fx + 4*s, fy + 2*s, 3*s, 2*s, '#FEC50C');
+}
+function drawStarBadge(ctx, x, y, t, label) {
+  const glow = 0.5 + 0.5 * Math.sin(t * 0.006);
+  ctx.save();
+  ctx.shadowColor = '#FDE047'; ctx.shadowBlur = 8 + glow * 10;
+  ctx.font = '900 22px "Courier New", monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#FDE047';
+  ctx.fillText(label || '\u2605', x, y);
+  ctx.restore();
+}
+function drawLabel(ctx, text, x, y, active, color) {
+  ctx.save();
+  ctx.font = '900 14px "Courier New", monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + 16, h = 22;
+  px(ctx, x - w / 2, y, w, h, active ? '#FBBF24' : 'rgba(8,17,42,0.86)');
+  ctx.strokeStyle = active ? '#FEF08A' : (color || '#60A5FA'); ctx.lineWidth = 2;
+  ctx.strokeRect(x - w / 2, y, w, h);
+  ctx.fillStyle = active ? '#0B1633' : '#FDE047';
+  ctx.fillText(text, x, y + 12);
+  ctx.restore();
+}
+
+function spawnCoin(parts, x, y) {
+  parts.push({ type: 'coin', x, y, vy: -7, life: 1 });
+  for (let i = 0; i < 8; i++) parts.push({ type: 'spark', x, y, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4 - 1, life: 1, c: i % 2 ? '#FDE047' : '#FFFFFF' });
+}
+function spawnStars(parts, x, y) {
+  for (let i = 0; i < 10; i++) parts.push({ type: 'spark', x, y, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 5, life: 1, c: i % 2 ? '#FDE047' : '#F472B6' });
+}
+function updateParts(parts) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    if (p.type === 'coin') { p.y += p.vy; p.vy += 0.35; p.life -= 0.025; }
+    else { p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.03; }
+    if (p.life <= 0) parts.splice(i, 1);
+  }
+}
+function drawParts(ctx, parts) {
+  for (const p of parts) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    if (p.type === 'coin') {
+      const w = 6 + 6 * Math.abs(Math.sin(p.life * 12));
+      px(ctx, p.x - w / 2, p.y - 16, w, 16, '#F59E0B');
+      px(ctx, p.x - w / 2 + 2, p.y - 14, Math.max(1, w - 4), 12, '#FDE047');
+    } else px(ctx, p.x, p.y, 5, 5, p.c);
+  }
+  ctx.globalAlpha = 1;
+}
+function makeHero(x, y) {
+  return { x, y, vx: 0, vy: 0, dir: 1, onGround: true, animT: 0, autoRun: false, victory: false, sliding: false, slideT: 0, clipBottom: null, walkTo: null };
+}
+function stepHeroPhysics(h, floorY) {
+  h.animT++;
+  if (!h.onGround) {
+    h.vy += 0.62;
+    h.y += h.vy;
+    if (h.y >= floorY && h.vy >= 0) { h.y = floorY; h.vy = 0; h.onGround = true; }
+  }
+}
+
+// ---------- split-screen world map ----------
+const MW = 960, TRACK_H = 200, MH = TRACK_H * 2;
+const MAP_STATIONS = [
+  { id: '1-1', kind: 'q', x: 150, label: '[?] 1-1' },
+  { id: '1-2', kind: 'q', x: 270, label: '[?] 1-2' },
+  { id: '2-1', kind: 'pipe', x: 390, label: '2-1' },
+  { id: '2-2', kind: 'q', x: 510, label: '[?] 2-2' },
+  { id: '3-1', kind: 'star', x: 625, label: '3-1' },
+  { id: 'boss', kind: 'castle', x: 755, label: 'BOSS' },
+  { id: 'bonus', kind: 'tree', x: 890, label: 'BONUS' }
+];
+const MAP_NAMES = { '1-1': 'Разминка', '1-2': 'Стена, пропасть или мост?', '2-1': '4 зимние ловушки', '2-2': 'Радар настроения', '3-1': 'Апгрейд фраз', 'boss': 'Семейный договор', 'bonus': 'Рефлексия и салют' };
+const T_GROUND = 174, T_FEET = T_GROUND - 6, QSIZE = 40, QTOP = 84;
+const PIPE_TOP = T_GROUND - 70;
+
+if (!state.teamStars) state.teamStars = [new Set(), new Set(), new Set(), new Set()];
+if (!state.lastOpener) state.lastOpener = 0;
+
+const tracks = [0, 1].map(i => ({
+  i, hero: makeHero(44, T_FEET), parts: [], action: null, bounces: {}, hover: -1,
+  snow: Array.from({ length: 40 }, () => ({ x: Math.random() * MW, y: Math.random() * TRACK_H, s: Math.random() < 0.6 ? 3 : 4, v: 0.5 + Math.random() }))
+}));
+const mapScene = { canvas: null, ctx: null, raf: null, keys: { 0: {}, 1: {} } };
+
+function teamLabel(i) {
+  const t = state.teams[i];
+  return t ? t.name : ('Команда ' + (i + 1));
+}
+
+function drawTrack(tr, t) {
+  const ctx = mapScene.ctx;
+  const oy = tr.i * TRACK_H;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, oy, MW, TRACK_H); ctx.clip();
+  ctx.translate(0, oy);
+  drawTrackSky(ctx, MW, TRACK_H, T_GROUND, t, tr.i === 1);
+  drawCloud(ctx, 250 + Math.sin(t * 0.0003) * 8, 62, 2.2);
+  drawCloud(ctx, 690, 58, 2);
+  drawHill(ctx, 200, T_GROUND, 360, 80, '#BFDBFE');
+  drawHill(ctx, 640, T_GROUND, 420, 96, '#93C5FD');
+  drawPine(ctx, 22, T_GROUND - 4, 2.2);
+  drawGroundStrip(ctx, MW, T_GROUND, TRACK_H);
+
+  const stars = state.teamStars[tr.i];
+  MAP_STATIONS.forEach((st, i) => {
+    const done = stars.has(st.id);
+    if (st.kind === 'q') {
+      drawBrick(ctx, st.x - QSIZE - 4, QTOP, QSIZE);
+      drawBrick(ctx, st.x + 4, QTOP, QSIZE);
+      drawQBlock(ctx, st.x - QSIZE / 2, QTOP, QSIZE, done, tr.bounces[st.id] || 0, t);
+      drawLabel(ctx, st.label, st.x, QTOP - 26, false);
+    } else if (st.kind === 'pipe') {
+      drawPipeObj(ctx, st.x - 30, PIPE_TOP, 60, T_GROUND - 6 - PIPE_TOP, done);
+      ctx.font = '900 18px "Courier New", monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#FEF08A'; ctx.fillText('2-1', st.x, PIPE_TOP + 48);
+      drawLabel(ctx, 'ТРУБА 2-1', st.x, QTOP - 30, false);
+    } else if (st.kind === 'star') {
+      drawBrick(ctx, st.x - 18, T_GROUND - 38, 36);
+      const fy = QTOP + 8 + Math.sin(t * 0.004) * 5;
+      ctx.save(); ctx.shadowColor = '#FDE047'; ctx.shadowBlur = 16;
+      ctx.font = '900 50px "Courier New", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FACC15'; ctx.fillText('\u2605', st.x, fy + 22);
+      ctx.restore();
+      drawLabel(ctx, '\u2B50 3-1', st.x, QTOP - 30, false);
+    } else if (st.kind === 'castle') {
+      drawCastleObj(ctx, st.x - 44, T_GROUND - 6, 3.4, state.bossFound.filter(Boolean).length / 8);
+      drawLabel(ctx, 'БОСС', st.x - 4, 8, false);
+    } else if (st.kind === 'tree') {
+      drawPine(ctx, st.x, T_GROUND - 4, 5);
+      drawLabel(ctx, 'БОНУС', st.x, 8, false);
+    }
+    if (done) {
+      const yy = (st.kind === 'castle') ? 44 : (st.kind === 'tree') ? T_GROUND - 112 : QTOP - 44;
+      if (st.kind === 'q' || st.kind === 'pipe' || st.kind === 'star') drawStarBadge(ctx, st.x + 44, QTOP + 4, t);
+      else drawStarBadge(ctx, st.x + (st.kind === 'castle' ? 58 : 40), T_GROUND - 70, t);
+    }
+    if (tr.hover === i) {
+      ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 3;
+      ctx.strokeRect(st.x - 54, 36, 108, T_GROUND - 36);
+    }
+  });
+
+  const h = tr.hero;
+  h.clipBottom = null;
+  if (h.sliding) h.clipBottom = PIPE_TOP + 2;
+  drawHero(ctx, h, 2.5, tr.i);
+  h.clipBottom = null;
+  // hero tag
+  if (!h.sliding) {
+    ctx.font = '900 11px "Courier New", monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = tr.i === 0 ? '#FECACA' : '#BBF7D0';
+    ctx.fillText('P' + (tr.i + 1), h.x, h.y - 66);
+  }
+  drawParts(ctx, tr.parts);
+
+  // team banner
+  const tm = state.teams[tr.i];
+  ctx.save();
+  const name = 'КОМАНДА ' + (tr.i + 1) + (teamLabel(tr.i) !== 'Команда ' + (tr.i + 1) ? ' · ' + teamLabel(tr.i) : '') + (tr.i === 0 ? ' · Красная шапка' : ' · Зелёная шапка');
+  ctx.font = '800 15px system-ui, "Segoe UI", Arial, sans-serif';
+  const nw = ctx.measureText(name).width;
+  const bw = nw + 150;
+  px(ctx, 8, 8, bw, 30, 'rgba(8,17,42,0.86)');
+  ctx.strokeStyle = tr.i === 0 ? '#F87171' : '#4ADE80'; ctx.lineWidth = 3; ctx.strokeRect(8, 8, bw, 30);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#FFFFFF'; ctx.fillText(name, 18, 24);
+  ctx.font = '700 15px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('\u2764\uFE0F ' + tm.hearts + '   \u2744\uFE0F ' + tm.snow + '   \u2B50 ' + stars.size + '/7', 26 + nw, 24);
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  for (const f of tr.snow) {
+    f.y += f.v; if (f.y > TRACK_H) { f.y = -4; f.x = Math.random() * MW; }
+    ctx.fillRect(Math.floor(f.x), Math.floor(f.y), f.s, f.s);
+  }
+  ctx.restore();
+}
+
+function mapLoop(t) {
+  if (state.level !== 'map' || !mapScene.ctx || !mapScene.canvas.isConnected) { mapScene.raf = null; return; }
+  tracks.forEach(tr => { updateTrack(tr); drawTrack(tr, t); });
+  const ctx = mapScene.ctx;
+  px(ctx, 0, TRACK_H - 3, MW, 6, '#0B1633');
+  px(ctx, 0, TRACK_H - 1, MW, 2, '#FBBF24');
+  mapScene.raf = requestAnimationFrame(mapLoop);
+}
+
+function updateTrack(tr) {
+  const h = tr.hero;
+  const k = mapScene.keys[tr.i];
+  Object.keys(tr.bounces).forEach(id => { tr.bounces[id] += 0.08; if (tr.bounces[id] > 1) delete tr.bounces[id]; });
+  if (tr.action) {
+    updateStationAction(tr);
+  } else {
+    let mv = 0;
+    if (k.left) mv -= 1;
+    if (k.right) mv += 1;
+    if (mv) { h.walkTo = null; h.dir = mv; }
+    if (!mv && h.walkTo != null) {
+      const dx = h.walkTo - h.x;
+      if (Math.abs(dx) < 6) { h.walkTo = null; h.autoRun = false; }
+      else { mv = dx > 0 ? 1 : -1; h.dir = mv; h.autoRun = true; }
+    } else h.autoRun = false;
+    h.vx = mv * 4.4;
+    h.x += h.vx;
+    h.x = Math.max(22, Math.min(MW - 22, h.x));
+    stepHeroPhysics(h, T_FEET);
+    if (h.vy < 0) {
+      const headY = h.y - 42;
+      for (const st of MAP_STATIONS) {
+        if (st.kind === 'pipe' || st.kind === 'castle' || st.kind === 'tree') continue;
+        const bottom = st.kind === 'star' ? QTOP + 52 : QTOP + QSIZE;
+        if (Math.abs(h.x - st.x) < 28 && headY <= bottom + 8 && headY >= bottom - 34) {
+          h.vy = 2.5; startTrackAction(tr, st, true); break;
+        }
+      }
+      for (const st of MAP_STATIONS) {
+        if ((st.kind === 'castle' || st.kind === 'tree') && Math.abs(h.x - st.x) < 50 && !tr.action) { startTrackAction(tr, st, true); break; }
+      }
+    }
+  }
+  updateParts(tr.parts);
+}
+
+function startTrackAction(tr, st, fromManual) {
+  if (tr.action || pendingOpen) return;
+  tr.hero.walkTo = null;
+  tr.action = { st, phase: fromManual ? 'manual' : 'run', t: 0 };
+  if (fromManual) trackHit(tr, st, true);
+}
+function trackHit(tr, st, manual) {
+  if (st.kind === 'pipe') {
+    if (manual) { tr.hero.sliding = false; }
+    SFX.playPipe(); spawnStars(tr.parts, st.x, PIPE_TOP);
+  } else if (st.kind === 'castle' || st.kind === 'tree') {
+    SFX.playPowerUp(); spawnStars(tr.parts, st.x, T_GROUND - 80); tr.hero.victory = true;
+  } else {
+    tr.bounces[st.id] = 0.01; SFX.playCoin(); spawnCoin(tr.parts, st.x, QTOP - 4);
+  }
+}
+function updateStationAction(tr) {
+  const a = tr.action, h = tr.hero, st = a.st;
+  a.t++;
+  if (a.phase === 'manual') {
+    stepHeroPhysics(h, T_FEET);
+    if (h.onGround && a.t > 10) { a.phase = 'finish'; a.t = 0; }
+    return;
+  }
+  if (a.phase === 'run') {
+    let tx = st.x;
+    if (st.kind === 'pipe') tx = st.x - 52;
+    if (st.kind === 'tree') tx = st.x - 36;
+    const dx = tx - h.x;
+    if (Math.abs(dx) > 5) {
+      h.dir = dx > 0 ? 1 : -1; h.autoRun = true;
+      h.x += h.dir * Math.min(7.5, Math.abs(dx));
+      if (!h.onGround) stepHeroPhysics(h, T_FEET);
+      else h.animT++;
+    } else {
+      h.autoRun = false; h.dir = 1;
+      if (st.kind === 'castle' || st.kind === 'tree') { a.phase = 'finish'; a.t = 0; trackHit(tr, st); return; }
+      a.phase = 'jump'; h.onGround = false; SFX.playJump();
+      h.vy = st.kind === 'pipe' ? -8.6 : -10.4;
+    }
+    return;
+  }
+  if (a.phase === 'jump') {
+    if (st.kind === 'pipe') {
+      h.x += (st.x - h.x) * 0.12;
+      h.vy += 0.62; h.y += h.vy;
+      if (h.vy > 0 && h.y >= PIPE_TOP) {
+        h.y = PIPE_TOP; h.vy = 0; h.x = st.x; h.onGround = true;
+        a.phase = 'slide'; a.t = 0; h.sliding = true; h.slideT = 0; trackHit(tr, st);
+      }
+      return;
+    }
+    h.vy += 0.62; h.y += h.vy;
+    const headY = h.y - 42;
+    const bottom = st.kind === 'star' ? QTOP + 52 : QTOP + QSIZE;
+    if (h.vy < 0 && headY <= bottom && headY >= bottom - 26) { h.vy = 2.2; a.phase = 'fall'; trackHit(tr, st); return; }
+    if (h.y >= T_FEET) { h.y = T_FEET; h.vy = 0; h.onGround = true; }
+    return;
+  }
+  if (a.phase === 'fall') {
+    stepHeroPhysics(h, T_FEET);
+    if (h.onGround) { a.phase = 'finish'; a.t = 0; }
+    return;
+  }
+  if (a.phase === 'slide') {
+    h.slideT++;
+    if (h.slideT > 24) { a.phase = 'finish'; a.t = 0; }
+    return;
+  }
+  if (a.phase === 'finish') {
+    if (a.t > 8) {
+      tr.action = null;
+      h.victory = false;
+      openLevelByTeam(st.id, tr.i, h.sliding, st);
+    }
+  }
+}
+
+let pendingOpen = null;
+function openLevelByTeam(levelId, teamIdx, wasSliding, st) {
+  if (pendingOpen) return;
+  state.teamStars[teamIdx].add(levelId);
+  state.lastOpener = teamIdx;
+  tracks.forEach(tr => { tr.hero.sliding = false; tr.hero.slideT = 0; if (tr.hero.y < T_FEET) { tr.hero.y = T_FEET; tr.hero.onGround = true; } });
+  if (wasSliding && st) { tracks[teamIdx].hero.x = st.x + 60; }
+  goLevel(levelId);
+}
+
+function mapCanvasPos(e) {
+  const r = mapScene.canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * MW / r.width, y: (e.clientY - r.top) * MH / r.height };
+}
+function stationAtX(x) {
+  let best = -1, bd = 1e9;
+  MAP_STATIONS.forEach((st, i) => { const d = Math.abs(x - st.x); if (d < 58 && d < bd) { bd = d; best = i; } });
+  return best;
+}
+function trackOf(p) { return p.y < TRACK_H ? 0 : 1; }
+
+function mountMap() {
+  const c = document.getElementById('mapCanvas');
+  if (!c) return;
+  mapScene.canvas = c; mapScene.ctx = c.getContext('2d');
+  mapScene.ctx.imageSmoothingEnabled = false;
+  tracks.forEach(tr => {
+    const h = tr.hero;
+    tr.action = null; h.sliding = false; h.victory = false; h.slideT = 0; h.y = T_FEET; h.vy = 0; h.onGround = true; h.autoRun = false; h.walkTo = null;
+  });
+  c.onclick = e => {
+    const p = mapCanvasPos(e);
+    const ti = trackOf(p);
+    const tr = tracks[ti];
+    const i = stationAtX(p.x);
+    if (i >= 0) { startTrackAction(tr, MAP_STATIONS[i], false); return; }
+    if (tr.action) return;
+    tr.hero.walkTo = Math.max(22, Math.min(MW - 22, p.x));
+  };
+  c.onmousemove = e => {
+    const p = mapCanvasPos(e);
+    tracks.forEach(tr => tr.hover = -1);
+    tracks[trackOf(p)].hover = stationAtX(p.x);
+    c.style.cursor = stationAtX(p.x) >= 0 ? 'pointer' : 'default';
+  };
+  c.onmouseleave = () => tracks.forEach(tr => tr.hover = -1);
+  if (!mapScene.raf) mapScene.raf = requestAnimationFrame(mapLoop);
+  try { c.focus({ preventScroll: true }); } catch (_) {}
+}
+
+function mapGoStation(id, ti) {
+  const st = MAP_STATIONS.find(s => s.id === id);
+  if (st) startTrackAction(tracks[ti || 0], st, false);
+}
+
+// ---------- keyboard ----------
+const miniKeys = {};
+function trackForCode(code) {
+  if (['KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(code)) return 0;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(code)) return 1;
+  return -1;
+}
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const code = e.code;
+  if (state.level === 'map') {
+    const ti = trackForCode(code);
+    if (ti < 0) return;
+    e.preventDefault();
+    const k = mapScene.keys[ti];
+    if (code === 'KeyA' || code === 'ArrowLeft') k.left = true;
+    if (code === 'KeyD' || code === 'ArrowRight') k.right = true;
+    if ((code === 'KeyW' || code === 'ArrowUp') && !e.repeat) trackJump(ti);
+    if ((code === 'KeyS' || code === 'ArrowDown') && !e.repeat) trackDown(ti);
+    return;
+  }
+  if (state.level === '1-1' || state.level === '2-1') {
+    if (['ArrowLeft', 'KeyA'].includes(code)) { miniKeys.left = true; e.preventDefault(); }
+    else if (['ArrowRight', 'KeyD'].includes(code)) { miniKeys.right = true; e.preventDefault(); }
+    else if (['Space', 'ArrowUp', 'KeyW'].includes(code)) { if (!e.repeat) miniJump(activeMini()); e.preventDefault(); }
+    else if (['ArrowDown', 'KeyS'].includes(code)) { if (!e.repeat) miniDown(); e.preventDefault(); }
+  }
+});
+document.addEventListener('keyup', e => {
+  const code = e.code;
+  const ti = trackForCode(code);
+  if (ti >= 0) {
+    const k = mapScene.keys[ti];
+    if (code === 'KeyA' || code === 'ArrowLeft') k.left = false;
+    if (code === 'KeyD' || code === 'ArrowRight') k.right = false;
+  }
+  if (code === 'ArrowLeft' || code === 'KeyA') miniKeys.left = false;
+  if (code === 'ArrowRight' || code === 'KeyD') miniKeys.right = false;
+});
+function trackJump(ti) {
+  const tr = tracks[ti], h = tr.hero;
+  if (tr.action || !h.onGround) return;
+  h.walkTo = null; h.vy = -10.4; h.onGround = false; SFX.playJump();
+}
+function trackDown(ti) {
+  const tr = tracks[ti];
+  if (tr.action) return;
+  const st = MAP_STATIONS.find(s => s.kind === 'pipe');
+  if (Math.abs(tr.hero.x - st.x) < 34) startTrackAction(tr, st, false);
+}
+
+// touch buttons
+function holdBtn(ti, dir) {
+  return 'onpointerdown="event.preventDefault(); touchKey(' + ti + ',\'' + dir + '\', true)" onpointerup="touchKey(' + ti + ',\'' + dir + '\', false)" onpointerleave="touchKey(' + ti + ',\'' + dir + '\', false)" onpointercancel="touchKey(' + ti + ',\'' + dir + '\', false)"';
+}
+function touchKey(ti, dir, on) {
+  if (state.level === 'map') {
+    const k = mapScene.keys[ti];
+    if (dir === 'left' || dir === 'right') k[dir] = on;
+    if (dir === 'jump' && on) trackJump(ti);
+    if (dir === 'down' && on) trackDown(ti);
+  } else {
+    if (dir === 'left' || dir === 'right') miniKeys[dir] = on;
+    if (dir === 'jump' && on) miniJump(activeMini());
+    if (dir === 'down' && on) miniDown();
+  }
+}
+
+function viewMap() {
+  const chips = ti => MAP_STATIONS.map(st => '<button class="station-chip t' + ti + (state.teamStars[ti].has(st.id) ? ' done' : '') + '" onclick="mapGoStation(\'' + st.id + '\',' + ti + ')">' + (state.teamStars[ti].has(st.id) ? '\u2605 ' : '') + esc(st.label.replace('[?] ', '')) + ' · ' + esc(MAP_NAMES[st.id]) + '</button>').join('');
+  return '<div class="mario-wrap map">' +
+    '<canvas id="mapCanvas" class="mario-canvas" width="' + MW + '" height="' + MH + '" tabindex="0" aria-label="Игровая карта мира"></canvas>' +
+    '<div class="mario-controls split">' +
+      '<div class="team-ctrl t0"><div class="mario-hint"><b>Команда 1 · Красная шапка:</b> A / D — бежать · W — прыжок · или нажмите на блок / трубу своей дорожки</div>' +
+      '<div class="mario-touch"><button class="touch-btn" ' + holdBtn(0, 'left') + '>◀ A</button><button class="touch-btn jump" ' + holdBtn(0, 'jump') + '>⤒ W</button><button class="touch-btn" ' + holdBtn(0, 'right') + '>D ▶</button></div>' +
+      '<div class="mario-stations">' + chips(0) + '</div></div>' +
+      '<div class="team-ctrl t1"><div class="mario-hint"><b>Команда 2 · Зелёная шапка:</b> ← / → — бежать · ↑ — прыжок · или нажмите на блок / трубу своей дорожки</div>' +
+      '<div class="mario-touch"><button class="touch-btn" ' + holdBtn(1, 'left') + '>⬅️</button><button class="touch-btn jump" ' + holdBtn(1, 'jump') + '>⤒ ↑</button><button class="touch-btn" ' + holdBtn(1, 'right') + '>➡️</button></div>' +
+      '<div class="mario-stations">' + chips(1) + '</div></div>' +
+    '</div></div>';
+}
+
+// ---------- mini stages inside 1-1 and 2-1 ----------
+const MINI_W = 960, MINI_H = 220, MINI_GROUND = 198, MINI_FEET = MINI_GROUND - 4;
+const miniScenes = { l11: null, l21: null };
+function activeMini() { return state.level === '1-1' ? 'l11' : state.level === '2-1' ? 'l21' : null; }
+
+function makeMini(kind) {
+  const s = { kind, canvas: null, ctx: null, hero: makeHero(kind === 'l11' ? 44 : 40, MINI_FEET), parts: [], action: null, bounces: {}, stations: [], raf: null,
+    snow: Array.from({ length: 34 }, () => ({ x: Math.random() * MINI_W, y: Math.random() * MINI_H, s: 3, v: 0.5 + Math.random() * 0.8 })) };
+  if (kind === 'l11') s.stations = [0, 1, 2, 3].map(i => ({ id: 'b' + i, idx: i, kind: 'q', x: 190 + i * 195 }));
+  else s.stations = [0, 1, 2, 3].map(i => ({ id: 'p' + i, idx: i, kind: 'pipe', x: 250 + i * 185, rim: MINI_FEET - 74 }));
+  return s;
+}
+const MQ_TOP = 60, MQ_SIZE = 48;
+
+function drawMini(s, t) {
+  const ctx = s.ctx;
+  drawTrackSky(ctx, MINI_W, MINI_H, MINI_GROUND, t, state.lastOpener === 1);
+  drawCloud(ctx, 80, 20, 2); drawCloud(ctx, 560, 16, 1.8); drawCloud(ctx, 850, 26, 2.2);
+  drawHill(ctx, 320, MINI_GROUND, 420, 60, '#BFDBFE');
+  drawGroundStrip(ctx, MINI_W, MINI_GROUND, MINI_H);
+  s.stations.forEach(st => {
+    if (s.kind === 'l11') {
+      drawQBlock(ctx, st.x - MQ_SIZE / 2, MQ_TOP, MQ_SIZE, state.l11Opened[st.idx], s.bounces[st.id] || 0, t);
+      drawLabel(ctx, 'БЛОК ' + (st.idx + 1), st.x, 8, state.l11Selected === st.idx);
+    } else {
+      const done = state.l21Done[st.idx];
+      drawPipeObj(ctx, st.x - 34, st.rim, 68, MINI_FEET - st.rim, done);
+      ctx.font = '900 22px "Courier New", monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#FEF08A'; ctx.fillText(String(st.idx + 1), st.x, st.rim + 50);
+      drawLabel(ctx, 'ТРУБА ' + (st.idx + 1), st.x, 8, state.l21ActivePipe === st.idx + 1);
+      if (done) drawStarBadge(ctx, st.x + 52, st.rim + 6, t);
+    }
+  });
+  const h = s.hero;
+  h.clipBottom = h.sliding && s.kind === 'l21' && s.action ? s.action.st.rim + 2 : null;
+  drawHero(ctx, h, 2.6, state.lastOpener === 1 ? 1 : 0);
+  h.clipBottom = null;
+  drawParts(ctx, s.parts);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  for (const f of s.snow) { f.y += f.v; if (f.y > MINI_H) { f.y = -4; f.x = Math.random() * MINI_W; } ctx.fillRect(Math.floor(f.x), Math.floor(f.y), f.s, f.s); }
+}
+function miniLoop(kind) {
+  return function loop(t) {
+    const s = miniScenes[kind];
+    const want = kind === 'l11' ? '1-1' : '2-1';
+    if (!s || state.level !== want || !s.ctx || !s.canvas.isConnected) { if (s) s.raf = null; return; }
+    updateMini(s); drawMini(s, t);
+    s.raf = requestAnimationFrame(loop);
+  };
+}
+function miniFloor(s, h) {
+  let floor = MINI_FEET;
+  if (s.kind === 'l21') for (const st of s.stations) if (Math.abs(h.x - st.x) < 36 && h.y <= st.rim + 4) floor = Math.min(floor, st.rim);
+  return floor;
+}
+function updateMini(s) {
+  const h = s.hero;
+  Object.keys(s.bounces).forEach(id => { s.bounces[id] += 0.08; if (s.bounces[id] > 1) delete s.bounces[id]; });
+  if (s.action) { updateMiniAction(s); updateParts(s.parts); return; }
+  let mv = 0;
+  if (miniKeys.left) mv -= 1;
+  if (miniKeys.right) mv += 1;
+  if (mv) h.dir = mv;
+  h.vx = mv * 4.4;
+  h.x += h.vx;
+  h.x = Math.max(22, Math.min(MINI_W - 22, h.x));
+  let floor = miniFloor(s, h);
+  if (h.onGround && h.y < floor - 1) h.onGround = false;
+  h.animT++;
+  if (!h.onGround) { h.vy += 0.62; h.y += h.vy; floor = miniFloor(s, h); if (h.y >= floor && h.vy >= 0) { h.y = floor; h.vy = 0; h.onGround = true; } }
+  if (s.kind === 'l11' && h.vy < 0) {
+    const headY = h.y - 62;
+    for (const st of s.stations) {
+      if (Math.abs(h.x - st.x) < 30 && headY <= MQ_TOP + MQ_SIZE + 6 && headY >= MQ_TOP - 10) { h.vy = 2.5; startMiniAction(s, st, true); break; }
+    }
+  }
+  updateParts(s.parts);
+}
+function startMiniAction(s, st, fromManual) {
+  if (s.action) return;
+  s.action = { st, phase: fromManual ? 'manual' : 'run', t: 0 };
+  if (fromManual) miniHit(s, st);
+}
+function miniHit(s, st) {
+  if (st.kind === 'pipe') { SFX.playPipe(); spawnStars(s.parts, st.x, st.rim); }
+  else { s.bounces[st.id] = 0.01; SFX.playCoin(); spawnCoin(s.parts, st.x, MQ_TOP - 4); }
+}
+function updateMiniAction(s) {
+  const a = s.action, h = s.hero, st = a.st;
+  a.t++;
+  if (a.phase === 'manual') {
+    stepHeroPhysics(h, MINI_FEET);
+    if ((h.onGround && a.t > 8) || a.t > 40) { a.phase = 'finish'; a.t = 0; }
+    return;
+  }
+  if (a.phase === 'run') {
+    if (s.kind === 'l21' && Math.abs(h.y - st.rim) < 3 && Math.abs(h.x - st.x) < 40) { h.y = MINI_FEET; }
+    const tx = st.kind === 'pipe' ? st.x - 60 : st.x;
+    const dx = tx - h.x;
+    if (Math.abs(dx) > 5) {
+      h.dir = dx > 0 ? 1 : -1; h.autoRun = true;
+      h.x += h.dir * Math.min(8.5, Math.abs(dx));
+      if (!h.onGround) stepHeroPhysics(h, MINI_FEET); else h.animT++;
+    } else {
+      h.autoRun = false; h.dir = 1; a.phase = 'jump';
+      h.onGround = false; SFX.playJump();
+      h.vy = st.kind === 'pipe' ? -8.8 : -9.6;
+    }
+    return;
+  }
+  if (a.phase === 'jump') {
+    if (st.kind === 'pipe') {
+      h.x += (st.x - h.x) * 0.12;
+      h.vy += 0.62; h.y += h.vy;
+      if (h.vy > 0 && h.y >= st.rim) { h.y = st.rim; h.vy = 0; h.x = st.x; a.phase = 'slide'; h.sliding = true; h.slideT = 0; miniHit(s, st); }
+      return;
+    }
+    h.vy += 0.62; h.y += h.vy;
+    if (h.vy < 0 && h.y - 62 <= MQ_TOP + MQ_SIZE) { h.vy = 2.2; a.phase = 'fall'; miniHit(s, st); return; }
+    return;
+  }
+  if (a.phase === 'fall') {
+    stepHeroPhysics(h, MINI_FEET);
+    if (h.onGround) { a.phase = 'finish'; a.t = 0; }
+    return;
+  }
+  if (a.phase === 'slide') {
+    h.slideT++;
+    if (h.slideT > 24) { a.phase = 'finish'; a.t = 0; }
+    return;
+  }
+  if (a.phase === 'finish') {
+    if (a.t > 4) {
+      s.action = null;
+      if (st.kind === 'pipe') {
+        h.sliding = false; h.slideT = 0; h.x = st.x + 64; h.y = MINI_FEET; h.onGround = true; h.dir = -1;
+        state.l21ActivePipe = st.idx + 1;
+      } else {
+        state.l11Opened[st.idx] = true;
+        state.l11Selected = st.idx;
+      }
+      renderStageKeepScroll();
+    }
+  }
+}
+function renderStageKeepScroll() {
+  const y = window.scrollY;
+  renderStage();
+  window.scrollTo(0, y);
+}
+function miniJump(kind) {
+  const s = miniScenes[kind];
+  if (!s || s.action || !s.hero.onGround) return;
+  s.hero.vy = -9.8; s.hero.onGround = false; SFX.playJump();
+}
+function miniDown() {
+  const s = miniScenes.l21;
+  if (state.level !== '2-1' || !s || s.action) return;
+  for (const st of s.stations) {
+    if (Math.abs(s.hero.x - st.x) < 36 && Math.abs(s.hero.y - st.rim) < 4) { startMiniAction(s, st, false); return; }
+  }
+}
+function mountMini(kind) {
+  const c = document.getElementById(kind + 'Canvas');
+  if (!c) return;
+  let s = miniScenes[kind];
+  if (!s) s = miniScenes[kind] = makeMini(kind);
+  s.canvas = c; s.ctx = c.getContext('2d');
+  s.action = null; s.hero.sliding = false; s.hero.slideT = 0; s.hero.victory = false; s.hero.autoRun = false;
+  s.hero.y = MINI_FEET; s.hero.vy = 0; s.hero.onGround = true;
+  c.onclick = e => {
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) * MINI_W / r.width;
+    let best = null, bd = 1e9;
+    s.stations.forEach(st => { const d = Math.abs(x - st.x); if (d < 84 && d < bd) { bd = d; best = st; } });
+    if (best) startMiniAction(s, best, false);
+  };
+  if (!s.raf) s.raf = requestAnimationFrame(miniLoop(kind));
+}
+function miniStageHTML(kind) {
+  const hint = kind === 'l11'
+    ? '⬅️ ➡️ / A D — бежать · Пробел / ↑ / W — прыжок под блоком [?] · или просто нажмите на любой золотой блок!'
+    : '⬅️ ➡️ / A D — бежать · Пробел — прыжок на трубу · ↓ — спуститься в трубу · или просто нажмите на любую трубу!';
+  return '<div class="mario-wrap mini"><canvas id="' + kind + 'Canvas" class="mario-canvas" width="' + MINI_W + '" height="' + MINI_H + '" tabindex="0"></canvas>' +
+    '<div class="mario-controls"><div class="mario-hint">' + hint + '</div><div class="mario-touch">' +
+    '<button class="touch-btn" ' + holdBtn(0, 'left') + '>⬅️</button><button class="touch-btn jump" ' + holdBtn(0, 'jump') + '>⤒ Прыжок</button>' +
+    (kind === 'l21' ? '<button class="touch-btn" ' + holdBtn(0, 'down') + '>⬇️</button>' : '') +
+    '<button class="touch-btn" ' + holdBtn(0, 'right') + '>➡️</button></div></div></div>';
+}
+function mapReturnHTML() {
+  return '<div class="map-return-row"><button class="btn-retro blue" onclick="goLevel(\'map\')">🗺 Вернуться на карту мира</button></div>';
+}
+function openerBannerHTML() {
+  if (state.level === 'start' || state.level === 'map') return '';
+  const i = state.lastOpener || 0;
+  return '<span class="opener-badge t' + i + '">' + (i === 0 ? '🔴' : '🟢') + ' Уровень открыла: ' + esc(teamLabel(i)) + '</span>';
+}
+
+
+// ---- stage post-processing: return-to-map button, opener badge, canvas mounts ----
+const _renderStageOrig = renderStage;
+renderStage = function() {
+  _renderStageOrig();
+  const stage = document.getElementById('stage');
+  if (state.level !== 'start' && state.level !== 'map') {
+    const hdr = stage.querySelector('.level-header');
+    if (hdr) {
+      const meta = hdr.querySelector('.level-meta');
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+      wrap.innerHTML = openerBannerHTML();
+      if (meta) { hdr.insertBefore(wrap, meta); wrap.appendChild(meta); } else hdr.appendChild(wrap);
+    }
+    stage.insertAdjacentHTML('beforeend', mapReturnHTML());
+  }
+  if (state.level === 'map') mountMap();
+  if (state.level === '1-1') mountMini('l11');
+  if (state.level === '2-1') mountMini('l21');
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   initSnow();
   renderHUD();
